@@ -513,3 +513,51 @@ $admin-font: 'Signika', sans-serif;
         }
     }
 }
+
+// Exposições: rows grouped by year and the photo gallery in the form.
+.admin {
+    &__year {
+        font-family: $admin-font;
+        font-size: 1.1rem;
+        margin: 24px 0 4px;
+    }
+
+    &__gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        img {
+            width: 140px;
+            height: 100px;
+            object-fit: cover;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .admin__table--exposicoes {
+        tr {
+            flex-wrap: nowrap;
+            gap: 12px;
+        }
+
+        .admin__cell-title {
+            flex: 1 1 0;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
