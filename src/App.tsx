@@ -24,6 +24,7 @@ import { AuthProvider } from './admin/AuthContext'
 import ProtectedRoute from './admin/ProtectedRoute'
 import AdminLayout, { adminTabs } from './admin/AdminLayout'
 import AdminPlaceholder from './admin/AdminPlaceholder'
+import Inicio from './admin/pages/Inicio/Inicio'
 import Novidades from './admin/pages/Novidades/Novidades'
 import Obras from './admin/pages/Obras/Obras'
 import Pesquisa from './admin/pages/Pesquisa/Pesquisa'
@@ -31,6 +32,7 @@ import Sobre from './admin/pages/Sobre/Sobre'
 
 // Admin tabs that already have a real page; the others still show the placeholder.
 const adminPages: Record<string, ReactElement> = {
+    inicio: <Inicio />,
     novidades: <Novidades />,
     pesquisa: <Pesquisa />,
     sobre: <Sobre />,
