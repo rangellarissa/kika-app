@@ -82,3 +82,21 @@ export type Projects = {
     local?: string;
     imagens: Image[];
 }
+
+// Rows as the admin reads them; the public pages use Show.
+export type Exhibition = {
+    id: number;
+    titulo: string;
+    ano: string;
+    local: string;
+    texto: string;
+    individual: boolean;
+    slug: string;
+};
+
+export type ExhibitionImage = {
+    id: number;
+    exposicao_id: number;
+    imagem_id: number;
+    ordem: number | null;
+};
