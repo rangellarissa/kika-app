@@ -1,40 +1,46 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
-import { MemoryRouter } from 'react-router-dom';
-import Navbar from './Navbar';
+import Navbar from './Navbar'
 
-test('renders the Navbar component', () => {
-  const { getByText } = render(
-    <MemoryRouter>
-      <Navbar />
-    </MemoryRouter>
-  );
+const Path = () => <p data-testid="path">{useLocation().pathname}</p>
 
-  // Test that the "KIKA CARVALHO" logo is rendered
-  expect(getByText('KIKA CARVALHO')).toBeInTheDocument();
-});
+const show = () =>
+    render(
+        <MemoryRouter initialEntries={['/works']}>
+            <Navbar />
+            <Path />
+        </MemoryRouter>,
+    )
+const toggle = () => fireEvent.click(screen.getByRole('button', { name: 'menu' }))
+const links = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+
+const pages = ['/about', '/shows', '/works', '/news']
+
+test('shows the artist name and the page links', () => {
+    show()
+
+    expect(screen.getByText('KIKA CARVALHO')).toBeInTheDocument()
+    expect(links()).toEqual(pages)
+})
 
 test('opens and closes the mobile menu', () => {
-  const { container } = render(
-    <MemoryRouter>
-      <Navbar />
-    </MemoryRouter>
-  );
+    show()
 
-  const menuIcon = screen.getByRole('button', { name: 'menu' });
-  const mobileMenu = () => container.querySelector('.navbar__mobile--menu-list');
+    toggle()
+    expect(links()).toEqual([...pages, ...pages])
+    for (const name of ['Sobre', 'Exposições', 'Trabalhos', 'Novidades']) {
+        expect(screen.getAllByRole('link', { name })).toHaveLength(2)
+    }
 
-  // Initially, the mobile menu is closed
-  expect(mobileMenu()).not.toBeInTheDocument();
+    toggle()
+    expect(links()).toEqual(pages)
+})
 
-  // Clicking the menu icon opens it with all the links
-  fireEvent.click(menuIcon);
-  expect(mobileMenu()).toBeInTheDocument();
-  ['Sobre', 'Exposições', 'Trabalhos', 'Novidades'].forEach((label) => {
-    expect(within(mobileMenu() as HTMLElement).getByText(label)).toBeInTheDocument();
-  });
+test('goes home when the name is clicked', () => {
+    show()
 
-  // Clicking again closes it
-  fireEvent.click(menuIcon);
-  expect(mobileMenu()).not.toBeInTheDocument();
-});
+    fireEvent.click(screen.getByText('KIKA CARVALHO'))
+
+    expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/)
+})
