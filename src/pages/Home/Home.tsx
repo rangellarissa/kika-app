@@ -40,6 +40,7 @@ const Home = () => {
                     <li><Link to="/special-projects">5. Projetos especiais / Special projects </Link></li>
                     <li><Link to="/about">6. Sobre / About </Link></li>
                     <li><Link to="/news">7. Novidades / News </Link></li>
+                    <li><Link to="/message">8. Contato / Contact </Link></li>
                 </ul>
             </div>
 
