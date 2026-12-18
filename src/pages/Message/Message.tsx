@@ -83,15 +83,16 @@ const Message = () => {
             <BackButton />
             <div className="messagePage__content" >
                 <div className="messagePage__content--header">
-                    <h1>Fale com a galeria</h1>
-                    <p>Deseja falar com a galeria?</p>
+                    <h1>Contato</h1>
+                    <p>Envie uma mensagem</p>
                 </div>
                 <Box
                     component="form"
                     sx={{
                         '& .MuiTextField-root': { 
                             m: 1, 
-                            width: '70vw' 
+                            width: '70vw',
+                            maxWidth: 800 
                         },
                     }}
                     noValidate
