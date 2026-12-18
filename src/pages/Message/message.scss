@@ -41,6 +41,11 @@
                     line-height: 28px;
                 }
 
+                // Without an artwork image, keep the same width as the other fields.
+                .MuiTextField-root:only-child {
+                    flex-shrink: 0;
+                }
+
                 img {
                     width: auto;
                     height: 263px;
