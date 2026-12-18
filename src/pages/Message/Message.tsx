@@ -12,13 +12,15 @@ const Message = () => {
     const currentImage = location.state?.currentImage;
     const workName = location.state?.workName;
 
-    const [open, setOpen] = useState(false);
+    // null while there is nothing to tell the visitor.
+    const [result, setResult] = useState<'success' | 'error' | null>(null);
+    const [sending, setSending] = useState(false);
     const [nome, setNome] = useState('');
     const [telefone, setTelefone] = useState('');
     const [email, setEmail] = useState('');
     const [mensagem, setMensagem] = useState('');
 
-    const handleClose = () => setOpen(false);
+    const handleClose = () => setResult(null);
 
     function validateEmail(input: string) {
         let error
@@ -34,8 +36,9 @@ const Message = () => {
         return error
     }
 
-    function sendEmail(e: any){
+    async function sendEmail(e: any){
         e.preventDefault();
+        if (sending) return;
 
         if (nome === '' || email === '' || mensagem === ''){
             alert("Preencha todos os campos");
@@ -57,17 +60,22 @@ const Message = () => {
             from_number: telefone,
         }
         
-        emailjs.send('service_ldf1096', 'template_xhftvkg', templateParams, 'TxaQDVB72z6zI1ORc')
-        .then((response) => {
-            console.log('email enviado', response.status, response.text, templateParams);
+        setSending(true);
+        setResult(null);
+        try {
+            await emailjs.send('service_ldf1096', 'template_xhftvkg', templateParams, 'TxaQDVB72z6zI1ORc');
             setNome('');
             setEmail('');
             setMensagem('');
             setTelefone('');
-        }, (error) => {
-            console.log('Erro: ', error)
-        })
-        setOpen(true);
+            setResult('success');
+        } catch (error) {
+            // The fields are kept, so the visitor can try again.
+            console.error('Erro ao enviar email:', error);
+            setResult('error');
+        } finally {
+            setSending(false);
+        }
     }
 
     return (
@@ -134,7 +142,8 @@ const Message = () => {
                     </div>
                     <Input 
                         type="submit" 
-                        value="Enviar"
+                        value={sending ? "Enviando..." : "Enviar"}
+                        disabled={sending}
                         style={{
                             margin: '10px',
                             color: 'white',
@@ -145,13 +154,15 @@ const Message = () => {
                 </Box>
             </div>
             <Snackbar 
-                open={open} 
-                autoHideDuration={2000} 
+                open={result !== null} 
+                autoHideDuration={result === 'error' ? 8000 : 4000} 
                 onClose={handleClose}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
             >
-                <Alert onClose={handleClose} severity="success" sx={{ width: '100%' }}>
-                    Email enviado com sucesso!
+                <Alert onClose={handleClose} severity={result ?? 'success'} sx={{ width: '100%' }}>
+                    {result === 'error'
+                        ? 'Não foi possível enviar sua mensagem. Tente novamente.'
+                        : 'Email enviado com sucesso!'}
                 </Alert>
             </Snackbar>
         </div>
