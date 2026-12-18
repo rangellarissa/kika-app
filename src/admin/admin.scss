@@ -547,6 +547,7 @@ $admin-font: 'Signika', sans-serif;
 
 @media (max-width: 768px) {
     .admin__table--exposicoes,
+    .admin__table--projetos,
     .admin__table--residencias {
         tr {
             flex-wrap: nowrap;

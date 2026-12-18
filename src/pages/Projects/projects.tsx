@@ -1,97 +1,58 @@
 import "./projects.scss";
 
-import { Button, ImageList, ImageListItem, Modal, Typography } from "@mui/material";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 
-import ImageModal from "../../components/modal/ImageModal";
-import { Obra } from "../../types/types";
+import { Projects as Project } from "../../types/types";
 import BackButton from "../../components/backButton/BackButton";
+import FormattedText from "../../components/formattedText/FormattedText";
 
-const Projects: React.FC = () => {
+const Projects = () => {
 
-    const [obra, setObra] = useState<Obra[]>([]);
-    const [currentObra, setCurrentObra] = useState<Obra>();
-    const [open, setOpen] = useState(false);
-    const [width, setWidth] = useState<number>(window.innerWidth);
-
-    function handleWindowSizeChange() {
-        setWidth(window.innerWidth);
-    }
-    useEffect(() => {
-        window.addEventListener('resize', handleWindowSizeChange);
-        return () => {
-            window.removeEventListener('resize', handleWindowSizeChange);
-        }
-    }, []);
-
-    const isMobile = width <= 768;
+    // null while loading, so "Em Construção" does not flash before the list arrives.
+    const [data, setData] = useState<Project[] | null>(null);
 
     useEffect(() => {
         async function fetchData() {
-            const response = await fetch('https://kika-api.vercel.app/api/obra');
-            const jsonData = await response.json();
-            setObra(jsonData);
+            try {
+                const response = await fetch('https://kika-api.vercel.app/api/project');
+                const jsonData = await response.json();
+                setData(Array.isArray(jsonData) ? jsonData : []);
+            } catch {
+                setData([]);
+            }
         }
+
         fetchData();
     }, []);
 
-    const sortedObras = useMemo(() => {
-        return [...obra].sort((a, b) => a.ordem - b.ordem);
-    }, [obra]);
-
-    function handleClick(id: number) {
-        async function fetchData() {
-            const response = await fetch(`https://kika-api.vercel.app/api/obra/${id}`);
-            const jsonData = await response.json();
-            setCurrentObra(jsonData);
-        }
-
-        fetchData();
-        setOpen(true);
-    }
-
-    function handleClose() {
-        setOpen(false);
-        setCurrentObra(undefined);
-    }
-
-    if (!obra) {
-        return null;
-    };
-
+    // Newest year first.
+    const projects = [...(data ?? [])].sort((a, b) => (b.ano ?? "").localeCompare(a.ano ?? ""));
 
     return (
         <div className="projects">
-            <BackButton/>
-            <div className="projects__header">
-                <h1>Em Construção</h1>
-            </div>
-            {/* <div className="projects__content">
-                <ImageList variant="masonry" cols={isMobile ? 2 : 3} gap={20}>
-                    {sortedObras.map((obra) => (
-                        <ImageListItem key={obra.id} onClick={() => handleClick(obra.id)}>
-                            <img
-                                src={`${obra.imagem.imageURL}?w=164&h=164&fit=crop&auto=format`}
-                                srcSet={`${obra.imagem.imageURL}?w=164&h=164&fit=crop&auto=format&dpr=2 2x`}
-                                loading="lazy"
-                                alt={obra.titulo}
-                            />
-                        </ImageListItem>
-                    ))}
-                </ImageList>
-            </div>
-            {currentObra &&
-                <ImageModal
-                    titulo={currentObra.titulo}
-                    ano={currentObra.ano}
-                    tecnica={currentObra.tecnica}
-                    disponivel={currentObra.disponivel}
-                    dimensoes={currentObra.dimensoes}
-                    imageURL={currentObra.imagem.imageURL}
-                    open={open}
-                    onClose={handleClose}
-                />
-            } */}
+            <BackButton />
+            {data && (
+                <div className="projects__header">
+                    <h1>{projects.length ? "Projetos especiais" : "Em Construção"}</h1>
+                </div>
+            )}
+
+            {projects.map((project) => (
+                <div className="projects__content" key={project.id}>
+                    <h2>{project.titulo}</h2>
+                    <div className="projects__content--text">
+                        <p>{project.ano}</p>
+                        {project.tecnica && <p>{project.tecnica}</p>}
+                        {project.local && <p>{project.local}</p>}
+                        <FormattedText text={project.descricao} />
+                    </div>
+                    <div className="projects__content--image">
+                        {project.imagens?.map((imagem) => (
+                            <img key={imagem.id} src={imagem.imageURL} alt={project.titulo} loading="lazy" />
+                        ))}
+                    </div>
+                </div>
+            ))}
         </div>
     );
 };

@@ -112,3 +112,14 @@ export type ResidencyRow = {
     slug: string | null;
     imagens: { id: number; imageURL: string }[];
 };
+
+// A project as the admin reads it: imagens come joined, writes send their ids.
+export type ProjectRow = {
+    id: number;
+    titulo: string | null;
+    descricao: string;
+    ano: string;
+    tecnica: string | null;
+    local: string | null;
+    imagens: { id: number; imageURL: string }[];
+};
