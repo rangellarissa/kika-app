@@ -19,7 +19,23 @@
       "\\.(css|scss)$": "identity-obj-proxy",
       "^(\\./|(\\.\\./)+lib/)env$": "<rootDir>/src/__mocks__/env.ts"
     },
-    "testEnvironment": "jsdom"
+    "testEnvironment": "jsdom",
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/main.tsx",
+      "!src/**/*.d.ts",
+      "!src/**/__mocks__/**",
+      "!src/**/*.test.{ts,tsx}",
+      "!src/lib/env.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 75,
+        "branches": 79,
+        "functions": 67,
+        "lines": 76
+      }
+    }
   },
   "dependencies": {
     "@babel/plugin-syntax-jsx": "^7.22.5",
