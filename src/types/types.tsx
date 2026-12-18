@@ -100,3 +100,15 @@ export type ExhibitionImage = {
     imagem_id: number;
     ordem: number | null;
 };
+
+// A residencia as the admin reads it: imagens come joined, writes send their ids.
+export type ResidencyRow = {
+    id: number;
+    ano: string;
+    local: string;
+    texto: string;
+    titulo: string;
+    instituicao: string | null;
+    slug: string | null;
+    imagens: { id: number; imageURL: string }[];
+};
