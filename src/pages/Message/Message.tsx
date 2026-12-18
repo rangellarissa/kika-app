@@ -3,7 +3,7 @@ import './message.scss';
 import { Alert, Box, Button, FormGroup, Input, Snackbar, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 
-import { Obra } from '../../types/types';
+import BackButton from '../../components/backButton/BackButton';
 import emailjs from '@emailjs/browser';
 import { useLocation } from "react-router-dom";
 
@@ -80,6 +80,7 @@ const Message = () => {
 
     return (
         <div className="messagePage">
+            <BackButton />
             <div className="messagePage__content" >
                 <div className="messagePage__content--header">
                     <h1>Fale com a galeria</h1>
@@ -138,7 +139,7 @@ const Message = () => {
                             onChange={(e) => setMensagem(e.target.value)}
                             value={mensagem}
                             />
-                        <img src={currentImage}></img>
+                        {currentImage && <img src={currentImage} alt={workName} />}
                     </div>
                     <Input 
                         type="submit" 

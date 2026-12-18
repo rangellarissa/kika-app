@@ -55,3 +55,9 @@ test('shows an error and keeps the message when sending fails', async () => {
     expect(field()).toHaveValue('Olá')
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeEnabled()
 })
+
+test('shows no image when opened from the menu', () => {
+    fill()
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+})
