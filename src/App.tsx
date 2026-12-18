@@ -29,6 +29,7 @@ import Inicio from './admin/pages/Inicio/Inicio'
 import Novidades from './admin/pages/Novidades/Novidades'
 import Obras from './admin/pages/Obras/Obras'
 import Pesquisa from './admin/pages/Pesquisa/Pesquisa'
+import Residencias from './admin/pages/Residencias/Residencias'
 import Sobre from './admin/pages/Sobre/Sobre'
 
 // Admin tabs that already have a real page; the others still show the placeholder.
@@ -37,6 +38,7 @@ const adminPages: Record<string, ReactElement> = {
     inicio: <Inicio />,
     novidades: <Novidades />,
     pesquisa: <Pesquisa />,
+    residencias: <Residencias />,
     sobre: <Sobre />,
     trabalhos: <Obras />,
 }
