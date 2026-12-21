@@ -1,12 +1,62 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
 import Home from './Home'
+import { mockFetch } from '../../__mocks__/mockFetch'
 
-test('links to the contact page from the menu', async () => {
-    global.fetch = jest.fn().mockResolvedValue({ json: async () => [] }) as jest.Mock
+// Lets the faked request finish before the checks, so no state update lands outside the test.
+const settle = () => act(async () => {})
 
-    render(<MemoryRouter><Home /></MemoryRouter>)
+const Path = () => <p data-testid="path">{useLocation().pathname}</p>
 
-    expect(await screen.findByRole('link', { name: /Contato \/ Contact/ })).toHaveAttribute('href', '/message')
+const show = async (body: unknown = []) => {
+    const fetchMock = mockFetch(body)
+    const view = render(<MemoryRouter initialEntries={['/x']}><Home /><Path /></MemoryRouter>)
+    await settle()
+    // The featured image has an empty alt, so it has no role to search by.
+    const featured = () => view.container.querySelector('.home__image img') as HTMLImageElement | null
+    const placeholder = () => view.container.querySelector('.home__image-placeholder')
+    return { fetchMock, featured, placeholder }
+}
+
+const images = [
+    { id: 1, imageURL: 'http://x/1.webp', destaque: false },
+    { id: 2, imageURL: 'http://x/2.webp', destaque: true },
+]
+
+test('links to every section, in order, ending with the contact page', async () => {
+    await show()
+
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual(['/works', '/shows', '/research', '/residencies', '/special-projects', '/about', '/news', '/message'])
+    expect(screen.getByRole('link', { name: /Contato \/ Contact/ })).toHaveAttribute('href', '/message')
+})
+
+test('goes home when the name is clicked', async () => {
+    await show()
+
+    fireEvent.click(screen.getByText('KIKA CARVALHO'))
+
+    expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/)
+})
+
+test('shows the featured image, faded in once it has loaded', async () => {
+    const { fetchMock, featured, placeholder } = await show(images)
+
+    expect(fetchMock).toHaveBeenCalledWith('https://kika-api.vercel.app/api/imagem')
+    expect(featured()).toHaveAttribute('src', 'http://x/2.webp')
+    expect(placeholder()).not.toBeInTheDocument()
+    expect(featured()).not.toHaveClass('loaded')
+
+    fireEvent.load(featured() as HTMLImageElement)
+
+    expect(featured()).toHaveClass('loaded')
+})
+
+// Current behaviour: with no featured image the placeholder stays on screen for good.
+test('keeps the placeholder when no image is featured', async () => {
+    const { featured, placeholder } = await show([{ id: 1, imageURL: 'http://x/1.webp', destaque: false }])
+
+    expect(placeholder()).toBeInTheDocument()
+    expect(featured()).not.toBeInTheDocument()
 })
