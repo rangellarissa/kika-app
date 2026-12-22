@@ -11,15 +11,18 @@ const DotNavigation: React.FC<DotNavigationProps> = ({ numDots, activeIndex, onD
   const dots = [];
   for (let i = 0; i < numDots; i++) {
     dots.push(
-      <span
+      <button
         key={i}
+        type="button"
         className={`dot ${activeIndex === i ? 'active' : ''}`}
+        aria-label={`Ir para a imagem ${i + 1}`}
+        aria-current={activeIndex === i ? 'true' : undefined}
         onClick={() => onDotClick(i)}
-      ></span>
+      ></button>
     );
   }
 
-  return <div className="dot-navigation">{dots}</div>;
+  return <div className="dot-navigation" role="group" aria-label="Escolher imagem">{dots}</div>;
 };
 
 export default DotNavigation;

@@ -11,6 +11,14 @@
     border-radius: 50%;
     background-color: rgb(178, 213, 228);
     cursor: pointer;
+    /* It is a button now, so it can be reached with the keyboard; this keeps it looking like a dot. */
+    border: 0;
+    padding: 0;
+  }
+
+  .dot:focus-visible {
+    outline: 2px solid rgb(54, 162, 220);
+    outline-offset: 3px;
   }
   
   .dot.active {
