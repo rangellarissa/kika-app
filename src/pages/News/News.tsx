@@ -8,6 +8,10 @@ import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
 
+// Each news has its own address, so a shared link opens that news and not just the page.
+const newsAddress = (id: number) =>
+  `${window.location.origin}${window.location.pathname}#novidade-${id}`;
+
 const News = () => {
 
   const { data: news, failed } = useApiList<Novidade>('/api/novidade');
@@ -29,6 +33,31 @@ const News = () => {
       }),
     [news]
   );
+
+  // Opening /news#novidade-7 goes straight to that news, once the list is drawn. The images
+  // above it load later and push it down, so it goes there again as each one loads, until
+  // the visitor scrolls on their own.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id || data.length === 0) {
+      return;
+    }
+
+    const goToNews = () => document.getElementById(id)?.scrollIntoView?.();
+    goToNews();
+
+    const images = Array.from(document.querySelectorAll<HTMLImageElement>('.news__content--image img'));
+    const visitorActions = ['wheel', 'touchstart', 'keydown'];
+    const stop = () => {
+      images.forEach((image) => image.removeEventListener('load', goToNews));
+      visitorActions.forEach((action) => window.removeEventListener(action, stop));
+    };
+
+    images.filter((image) => !image.complete).forEach((image) => image.addEventListener('load', goToNews));
+    visitorActions.forEach((action) => window.addEventListener(action, stop, { once: true }));
+
+    return stop;
+  }, [data]);
 
   if (failed) {
     return (
@@ -65,14 +94,14 @@ const News = () => {
       </div>
 
       {data.map((novidade) => (
-        <div className="news__content" key={novidade.id}>
+        <div className="news__content" key={novidade.id} id={`novidade-${novidade.id}`}>
           <div className="news__content--header">
             <p>{novidade.data}</p>
             <h2>{novidade.titulo}</h2>
             <div className="news__share">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
-                  `${novidade.titulo} - ${window.location.href}`
+                  `${novidade.titulo} - ${newsAddress(novidade.id)}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -87,7 +116,7 @@ const News = () => {
               <a
                 href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
                   novidade.titulo
-                )}&url=${encodeURIComponent(window.location.href)}`}
+                )}&url=${encodeURIComponent(newsAddress(novidade.id))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Compartilhar no X"
@@ -100,7 +129,7 @@ const News = () => {
 
               <button
                 onClick={() =>
-                  navigator.clipboard.writeText(window.location.href)
+                  navigator.clipboard.writeText(newsAddress(novidade.id))
                 }
                 aria-label="Copiar link"
               >
