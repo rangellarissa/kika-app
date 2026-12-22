@@ -1,4 +1,5 @@
 import "./projects.scss";
+import { useSeo } from "../../lib/seo";
 
 import { useEffect, useState } from "react";
 
@@ -7,6 +8,7 @@ import BackButton from "../../components/backButton/BackButton";
 import FormattedText from "../../components/formattedText/FormattedText";
 
 const Projects = () => {
+    useSeo({ title: 'Projetos especiais', description: 'Projetos especiais da artista visual Kika Carvalho.' });
 
     // null while loading, so "Em Construção" does not flash before the list arrives.
     const [data, setData] = useState<Project[] | null>(null);

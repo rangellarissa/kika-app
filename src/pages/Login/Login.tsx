@@ -1,9 +1,10 @@
 import './login.scss'
 
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useState } from 'react'
 
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../admin/AuthContext'
+import { useSeo } from '../../lib/seo'
 
 const Login = () => {
     const { status, signIn, signOut } = useAuth()
@@ -12,9 +13,7 @@ const Login = () => {
     const [error, setError] = useState<string | null>(null)
     const [submitting, setSubmitting] = useState(false)
 
-    useEffect(() => {
-        document.title = 'Login | Kika Carvalho'
-    }, [])
+    useSeo({ title: 'Login', noindex: true })
 
     if (status === 'admin') return <Navigate to="/admin" replace />
 

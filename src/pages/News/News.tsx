@@ -1,9 +1,10 @@
 import './news.scss';
 
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 import { Novidade } from '../../types/types';
 import { useApiList } from '../../lib/useApiData';
+import { useSeo } from '../../lib/seo';
 import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 import NewsItem from './NewsItem';
@@ -12,9 +13,7 @@ const News = () => {
 
   const { data: news, failed } = useApiList<Novidade>('/api/novidade');
 
-  useEffect(() => {
-    document.title = 'Novidades | Kika Carvalho';
-  }, []);
+  useSeo({ title: 'Novidades', description: 'Novidades da artista visual Kika Carvalho: exposições, projetos e notícias.' });
 
   const data = useMemo(
     () =>

@@ -1,4 +1,5 @@
 import './message.scss';
+import { useSeo } from '../../lib/seo';
 
 import { Alert, Box, Button, FormGroup, Input, Snackbar, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import emailjs from '@emailjs/browser';
 import { useLocation } from "react-router-dom";
 
 const Message = () => {
+    useSeo({ title: 'Contato', description: 'Entre em contato com a artista visual Kika Carvalho.' });
     const location = useLocation();
     const currentImage = location.state?.currentImage;
     const workName = location.state?.workName;

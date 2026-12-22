@@ -1,10 +1,10 @@
 import '../news.scss';
 
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { Novidade } from '../../../types/types';
 import { useApiList } from '../../../lib/useApiData';
+import { plainText, useSeo } from '../../../lib/seo';
 import LoadError from '../../../components/loadError/LoadError';
 import BackButton from '../../../components/backButton/BackButton';
 import NewsItem from '../NewsItem';
@@ -19,13 +19,12 @@ const NewsDetails = () => {
   const novidade = slug && news ? findNews(news, slug) : undefined;
   const notFound = !!news && !novidade;
 
-  useEffect(() => {
-    if (novidade) {
-      document.title = `${novidade.titulo} | Kika Carvalho`;
-    } else if (notFound) {
-      document.title = 'Novidade não encontrada | Kika Carvalho';
-    }
-  }, [novidade, notFound]);
+  useSeo({
+    title: novidade ? novidade.titulo : notFound ? 'Novidade não encontrada' : 'Novidades',
+    description: novidade ? plainText(novidade.texto) : undefined,
+    image: novidade?.imagem?.imageURL,
+    noindex: notFound,
+  });
 
   if (!failed && !news) {
     return null;

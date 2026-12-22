@@ -1,4 +1,5 @@
 import './shows.scss';
+import { useSeo } from '../../lib/seo';
 
 import { useMemo } from "react";
 import { Link } from 'react-router-dom';
@@ -9,6 +10,7 @@ import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 
 const Shows = () => {
+    useSeo({ title: 'Exposições', description: 'Exposições individuais e coletivas da artista visual Kika Carvalho.' });
 
   const { data, failed } = useApiList<Show>('/api/exposicao');
 

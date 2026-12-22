@@ -4,8 +4,10 @@ import { ResearchProps } from '../../types/types';
 import { useApiList } from '../../lib/useApiData';
 import LoadError from '../../components/loadError/LoadError';
 import './research.scss';
+import { useSeo } from '../../lib/seo';
 
 const Research = () => {
+    useSeo({ title: 'Textos e pesquisas', description: 'Textos e pesquisas da artista visual Kika Carvalho.' });
 
   const { data, failed } = useApiList<ResearchProps>('/api/research');
 
