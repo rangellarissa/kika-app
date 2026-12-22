@@ -65,9 +65,21 @@ test('says "Em breve..." when there is no news', async () => {
     expect(screen.getByRole('heading', { name: 'Novidades' })).toBeInTheDocument()
 })
 
+describe('news addresses', () => {
+    test('each title links to the page of that news', async () => {
+        mockFetch([news(1, 'Nordeste Expandido no Paço Imperial', '10/03/2025'), news(2, 'Outra', '11/03/2025')])
+
+        show()
+
+        const link = await screen.findByRole('link', { name: 'Nordeste Expandido no Paço Imperial' })
+        expect(link).toHaveAttribute('href', '/news/nordeste-expandido-no-paco-imperial')
+        expect(screen.getByRole('link', { name: 'Outra' })).toHaveAttribute('href', '/news/outra')
+    })
+})
+
 describe('share buttons', () => {
-    // Each news has its own address, made of this page and its id.
-    const addressOf = (id: number) => `${window.location.origin}${window.location.pathname}#novidade-${id}`
+    // The address of a news is /news/ plus its title as a slug.
+    const addressOf = (slug: string) => `${window.location.origin}/news/${slug}`
 
     test('link to WhatsApp and X with the title and the address of that news', async () => {
         mockFetch([news(7, 'Olá & tchau', '10/03/2025')])
@@ -75,12 +87,12 @@ describe('share buttons', () => {
         show()
 
         const whatsapp = await screen.findByRole('link', { name: 'Compartilhar no WhatsApp' })
-        expect(whatsapp).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`Olá & tchau - ${addressOf(7)}`)}`)
+        expect(whatsapp).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`Olá & tchau - ${addressOf('ola-tchau')}`)}`)
         expect(whatsapp).toHaveAttribute('target', '_blank')
         expect(whatsapp).toHaveAttribute('rel', 'noopener noreferrer')
 
         const x = screen.getByRole('link', { name: 'Compartilhar no X' })
-        expect(x).toHaveAttribute('href', `https://twitter.com/intent/tweet?text=${encodeURIComponent('Olá & tchau')}&url=${encodeURIComponent(addressOf(7))}`)
+        expect(x).toHaveAttribute('href', `https://twitter.com/intent/tweet?text=${encodeURIComponent('Olá & tchau')}&url=${encodeURIComponent(addressOf('ola-tchau'))}`)
     })
 
     test('each news shares its own address', async () => {
@@ -90,72 +102,19 @@ describe('share buttons', () => {
 
         await screen.findByRole('heading', { name: 'Primeira' })
         const hrefs = screen.getAllByRole('link', { name: 'Compartilhar no X' }).map((link) => link.getAttribute('href'))
-        expect(hrefs[0]).toContain(encodeURIComponent(addressOf(2)))
-        expect(hrefs[1]).toContain(encodeURIComponent(addressOf(1)))
+        expect(hrefs[0]).toContain(encodeURIComponent(addressOf('segunda')))
+        expect(hrefs[1]).toContain(encodeURIComponent(addressOf('primeira')))
     })
 
     test('copy the address of that news', async () => {
         const writeText = jest.fn()
         Object.assign(navigator, { clipboard: { writeText } })
-        mockFetch([news(1, 'Meio', '10/03/2025')])
+        mockFetch([news(1, 'Meio do caminho', '10/03/2025')])
 
         show()
         fireEvent.click(await screen.findByRole('button', { name: 'Copiar link' }))
 
-        expect(writeText).toHaveBeenCalledWith(addressOf(1))
-    })
-})
-
-describe('opening the address of one news', () => {
-    const scrollIntoView = jest.fn()
-
-    beforeEach(() => {
-        scrollIntoView.mockReset()
-        window.HTMLElement.prototype.scrollIntoView = scrollIntoView
-    })
-    afterEach(() => window.history.replaceState({}, '', '/'))
-
-    test('goes to that news once the list is drawn', async () => {
-        window.history.replaceState({}, '', '/news#novidade-2')
-        mockFetch([news(1, 'Primeira', '10/03/2025'), news(2, 'Segunda', '11/03/2025')])
-
-        show()
-
-        await screen.findByRole('heading', { name: 'Segunda' })
-        expect(scrollIntoView).toHaveBeenCalledTimes(1)
-        expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById('novidade-2'))
-    })
-
-    test('goes there again as the images above it load, until the visitor scrolls', async () => {
-        window.history.replaceState({}, '', '/news#novidade-1')
-        mockFetch([news(1, 'Primeira', '10/03/2025'), news(2, 'Segunda', '11/03/2025')])
-
-        show()
-
-        await screen.findByRole('heading', { name: 'Primeira' })
-        const [first, second] = Array.from(document.querySelectorAll('.news__content--image img'))
-        expect(scrollIntoView).toHaveBeenCalledTimes(1)
-
-        fireEvent.load(second)
-        expect(scrollIntoView).toHaveBeenCalledTimes(2)
-        expect(scrollIntoView.mock.contexts[1]).toBe(document.getElementById('novidade-1'))
-
-        fireEvent.wheel(window)
-        fireEvent.load(first)
-        expect(scrollIntoView).toHaveBeenCalledTimes(2)
-    })
-
-    test.each([
-        ['no address part', '/news'],
-        ['a news that does not exist', '/news#novidade-99'],
-    ])('does not scroll with %s', async (_, url) => {
-        window.history.replaceState({}, '', url)
-        mockFetch([news(1, 'Primeira', '10/03/2025')])
-
-        show()
-
-        await screen.findByRole('heading', { name: 'Primeira' })
-        expect(scrollIntoView).not.toHaveBeenCalled()
+        expect(writeText).toHaveBeenCalledWith(addressOf('meio-do-caminho'))
     })
 })
 

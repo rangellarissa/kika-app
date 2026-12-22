@@ -13,6 +13,7 @@ import About from './pages/About/About'
 import Home from './pages/Home/Home'
 import Message from './pages/Message/Message'
 import News from './pages/News/News'
+import NewsDetails from './pages/News/NewsDetails/NewsDetails'
 import Shows from './pages/Shows/Shows'
 import Works from './pages/Works/Works'
 import Residencies from './pages/Residencies/Residencies'
@@ -61,6 +62,7 @@ function App() {
                     <Route path="/research" element={<Research />} />
                     <Route path="/special-projects" element={<Projects />} />
                     <Route path="/news" element={<News />} />
+                    <Route path="/news/:slug" element={<NewsDetails />} />
                     <Route path="/message" element={<Message />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/admin" element={<ProtectedRoute />}>
