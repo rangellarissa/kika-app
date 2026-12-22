@@ -118,3 +118,9 @@ describe('autoplay', () => {
         expect(jest.getTimerCount()).toBe(0)
     })
 })
+
+test('numbers the alt text of each image when a description is given', () => {
+    render(<ImageCarousel images={three} alt="Ultramar" />)
+    expect(screen.getByAltText('Ultramar (1 de 3)')).toHaveAttribute('src', 'a.webp')
+    expect(screen.getByAltText('Ultramar (3 de 3)')).toHaveAttribute('src', 'c.webp')
+})

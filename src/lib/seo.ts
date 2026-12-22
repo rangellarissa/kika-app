@@ -13,6 +13,8 @@ export type SeoOptions = {
     image?: string
     // Keeps the page out of Google (login, admin, not found).
     noindex?: boolean
+    // schema.org objects (see structuredData.ts), written as JSON-LD.
+    jsonLd?: object[]
 }
 
 export type SeoTags = {
@@ -21,6 +23,7 @@ export type SeoTags = {
     image: string
     url: string
     robots: string | null
+    jsonLd: string | null
 }
 
 // Markdown subset used by the rich text fields -> plain text, cut at a word boundary.
@@ -42,6 +45,9 @@ export const canonicalUrl = (pathname: string) => {
     return `${SITE_URL}${path || '/'}`
 }
 
+// "<" is escaped so that text such as "</script>" cannot end the script tag.
+export const serializeJsonLd = (items: object[]) => JSON.stringify(items.length === 1 ? items[0] : items).replace(/</g, '\\u003c')
+
 export function buildSeo(options: SeoOptions, pathname: string): SeoTags {
     return {
         title: options.title ? `${options.title} | ${SITE_NAME}` : SITE_NAME,
@@ -49,6 +55,7 @@ export function buildSeo(options: SeoOptions, pathname: string): SeoTags {
         image: options.image || DEFAULT_IMAGE,
         url: canonicalUrl(pathname),
         robots: options.noindex ? 'noindex, nofollow' : null,
+        jsonLd: options.jsonLd?.length ? serializeJsonLd(options.jsonLd) : null,
     }
 }
 
@@ -64,6 +71,21 @@ function setMeta(attribute: 'name' | 'property', key: string, content: string | 
         document.head.appendChild(element)
     }
     element.setAttribute('content', content)
+}
+
+function setJsonLd(json: string | null) {
+    let element = document.head.querySelector<HTMLScriptElement>('script#seo-jsonld')
+    if (json === null) {
+        element?.remove()
+        return
+    }
+    if (!element) {
+        element = document.createElement('script')
+        element.setAttribute('type', 'application/ld+json')
+        element.setAttribute('id', 'seo-jsonld')
+        document.head.appendChild(element)
+    }
+    element.textContent = json
 }
 
 function setCanonical(href: string) {
@@ -88,11 +110,15 @@ export function applySeo(tags: SeoTags) {
     setMeta('name', 'twitter:description', tags.description)
     setMeta('name', 'twitter:image', tags.image)
     setCanonical(tags.url)
+    setJsonLd(tags.jsonLd)
 }
 
 // Sets the title, description, canonical address and social preview of the current page.
-export function useSeo({ title, description, image, noindex }: SeoOptions = {}) {
+export function useSeo({ title, description, image, noindex, jsonLd }: SeoOptions = {}) {
+    // The objects are new on every render, so the effect compares their text.
+    const ld = jsonLd?.length ? serializeJsonLd(jsonLd) : null
     useEffect(() => {
-        applySeo(buildSeo({ title, description, image, noindex }, window.location.pathname))
-    }, [title, description, image, noindex])
+        const tags = buildSeo({ title, description, image, noindex }, window.location.pathname)
+        applySeo({ ...tags, jsonLd: ld })
+    }, [title, description, image, noindex, ld])
 }

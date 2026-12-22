@@ -1,5 +1,6 @@
 import "./works.scss";
 import { useSeo } from "../../lib/seo";
+import { artworksLd } from "../../lib/structuredData";
 
 import { ImageList, ImageListItem } from "@mui/material";
 import { useEffect, useState, useMemo } from "react";
@@ -11,8 +12,6 @@ import LoadError from "../../components/loadError/LoadError";
 import BackButton from "../../components/backButton/BackButton";
 
 const Works: React.FC = () => {
-    useSeo({ title: 'Trabalhos', description: 'Pinturas e obras da artista visual Kika Carvalho.' });
-
     const { data: obra, failed } = useApiList<Obra>('/api/obra');
     const [currentObra, setCurrentObra] = useState<Obra>();
     const [open, setOpen] = useState(false);
@@ -41,6 +40,13 @@ const Works: React.FC = () => {
     const sortedObras = useMemo(() => {
         return [...(obra ?? [])].sort((a, b) => a.ordem - b.ordem);
     }, [obra]);
+
+    useSeo({
+        title: 'Trabalhos',
+        description: 'Pinturas e obras da artista visual Kika Carvalho.',
+        image: sortedObras[0]?.imagem?.imageURL,
+        jsonLd: sortedObras.length ? [artworksLd(sortedObras)] : undefined,
+    });
 
     function handleClick(item: Obra) {
         setCurrentObra(item); // evita fetch extra

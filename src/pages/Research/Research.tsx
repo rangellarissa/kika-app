@@ -29,7 +29,7 @@ const Research = () => {
             <FormattedText text={data.texto} />
           </div>
           <div className="research__content--image">
-            <img src={data.imagem?.imageURL}/>
+            <img src={data.imagem?.imageURL} alt={data.titulo} loading="lazy" />
           </div>
         </div>
       ))}

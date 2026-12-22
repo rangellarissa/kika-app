@@ -8,6 +8,7 @@ import ImageCarousel from '../../../components/carousel/imageCarousel/ImageCarou
 import LoadError from '../../../components/loadError/LoadError';
 import { useApiRecord } from '../../../lib/useApiData';
 import { plainText, useSeo } from '../../../lib/seo';
+import { breadcrumbLd, exhibitionLd } from '../../../lib/structuredData';
 
 import { Show } from '../../../types/types';
 
@@ -22,6 +23,9 @@ const ShowDetails = () => {
     description: show ? `${show.titulo} — exposição de Kika Carvalho. ${show.local}. ${plainText(show.texto, 100)}` : undefined,
     image: show?.images?.[0],
     noindex: notFound,
+    jsonLd: show
+      ? [exhibitionLd(show), breadcrumbLd([{ name: 'Exposições', path: '/shows' }, { name: show.titulo, path: `/shows/${show.slug}` }])]
+      : undefined,
   });
 
   if (failed) {
@@ -56,6 +60,7 @@ const ShowDetails = () => {
         {!!show.images?.length && (
           <ImageCarousel
             images={show.images}
+            alt={`${show.titulo}, exposição de Kika Carvalho`}
           />
         )}
         <div className="show-details__content--text">

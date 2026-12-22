@@ -6,12 +6,15 @@ import DotNavigation from '../dotsNavigation/DotNavigation';
 
 type Props = {
   images: string[];
+  // Describes the pictures; each one is numbered. Without it they count as decoration.
+  alt?: string;
   autoPlay?: boolean;
   interval?: number;
 };
 
 const ImageCarousel = ({
   images,
+  alt,
   autoPlay = false,
   interval = 4000,
 }: Props) => {
@@ -80,7 +83,7 @@ const ImageCarousel = ({
           <img
             key={`${image}-${index}`}
             src={image}
-            alt=""
+            alt={alt ? `${alt} (${index + 1} de ${images.length})` : ''}
             className={
               index === currentImage
                 ? 'active'
