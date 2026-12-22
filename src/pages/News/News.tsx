@@ -6,7 +6,7 @@ import { Novidade } from '../../types/types';
 import { useApiList } from '../../lib/useApiData';
 import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
-import FormattedText from '../../components/formattedText/FormattedText';
+import NewsItem from './NewsItem';
 
 const News = () => {
 
@@ -51,7 +51,8 @@ const News = () => {
           <h1>Novidades</h1>
         </div>
 
-        <p>Em breve...</p>
+        {/* "Em breve..." only once the list has arrived and is really empty. */}
+        {news && <p>Em breve...</p>}
       </div>
     );
   }
@@ -64,64 +65,7 @@ const News = () => {
       </div>
 
       {data.map((novidade) => (
-        <div className="news__content" key={novidade.id}>
-          <div className="news__content--header">
-            <p>{novidade.data}</p>
-            <h2>{novidade.titulo}</h2>
-            <div className="news__share">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(
-                  `${novidade.titulo} - ${window.location.href}`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Compartilhar no WhatsApp"
-              >
-                <img
-                  src="/assets/icons/whatsapp.webp"
-                  alt="WhatsApp"
-                />
-              </a>
-
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                  novidade.titulo
-                )}&url=${encodeURIComponent(window.location.href)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Compartilhar no X"
-              >
-                <img
-                  src="/assets/icons/x.png"
-                  alt="X"
-                />
-              </a>
-
-              <button
-                onClick={() =>
-                  navigator.clipboard.writeText(window.location.href)
-                }
-                aria-label="Copiar link"
-              >
-                <img
-                  src="/assets/icons/link.png"
-                  alt="Copiar link"
-                />
-              </button>
-            </div>
-          </div>
-          <div className="news__content--image">
-            <img
-              src={novidade.imagem.imageURL}
-              alt={novidade.titulo}
-              loading="lazy"
-            />
-            <p>{novidade.image_label}</p>
-          </div>
-          <div className="news__content--text">
-            <FormattedText text={novidade.texto} />
-          </div>
-        </div>
+        <NewsItem key={novidade.id} novidade={novidade} linkTitle />
       ))}
 
     </div>

@@ -45,6 +45,17 @@ test('sets the page title', async () => {
     expect(document.title).toBe('Novidades | Kika Carvalho')
 })
 
+test('does not say "Em breve..." while the list is still loading', async () => {
+    mockFetch([news(1, 'Meio', '10/03/2025')])
+
+    show()
+
+    expect(screen.getByRole('heading', { name: 'Novidades' })).toBeInTheDocument()
+    expect(screen.queryByText('Em breve...')).not.toBeInTheDocument()
+
+    await screen.findByRole('heading', { name: 'Meio' })
+})
+
 test('says "Em breve..." when there is no news', async () => {
     mockFetch([])
 
@@ -54,32 +65,56 @@ test('says "Em breve..." when there is no news', async () => {
     expect(screen.getByRole('heading', { name: 'Novidades' })).toBeInTheDocument()
 })
 
-describe('share buttons', () => {
-    const href = () => window.location.href
+describe('news addresses', () => {
+    test('each title links to the page of that news', async () => {
+        mockFetch([news(1, 'Nordeste Expandido no Paço Imperial', '10/03/2025'), news(2, 'Outra', '11/03/2025')])
 
-    test('link to WhatsApp and X with the title and this page', async () => {
-        mockFetch([news(1, 'Olá & tchau', '10/03/2025')])
+        show()
+
+        const link = await screen.findByRole('link', { name: 'Nordeste Expandido no Paço Imperial' })
+        expect(link).toHaveAttribute('href', '/news/nordeste-expandido-no-paco-imperial')
+        expect(screen.getByRole('link', { name: 'Outra' })).toHaveAttribute('href', '/news/outra')
+    })
+})
+
+describe('share buttons', () => {
+    // The address of a news is /news/ plus its title as a slug.
+    const addressOf = (slug: string) => `${window.location.origin}/news/${slug}`
+
+    test('link to WhatsApp and X with the title and the address of that news', async () => {
+        mockFetch([news(7, 'Olá & tchau', '10/03/2025')])
 
         show()
 
         const whatsapp = await screen.findByRole('link', { name: 'Compartilhar no WhatsApp' })
-        expect(whatsapp).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`Olá & tchau - ${href()}`)}`)
+        expect(whatsapp).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(`Olá & tchau - ${addressOf('ola-tchau')}`)}`)
         expect(whatsapp).toHaveAttribute('target', '_blank')
         expect(whatsapp).toHaveAttribute('rel', 'noopener noreferrer')
 
         const x = screen.getByRole('link', { name: 'Compartilhar no X' })
-        expect(x).toHaveAttribute('href', `https://twitter.com/intent/tweet?text=${encodeURIComponent('Olá & tchau')}&url=${encodeURIComponent(href())}`)
+        expect(x).toHaveAttribute('href', `https://twitter.com/intent/tweet?text=${encodeURIComponent('Olá & tchau')}&url=${encodeURIComponent(addressOf('ola-tchau'))}`)
     })
 
-    test('copy the page link', async () => {
+    test('each news shares its own address', async () => {
+        mockFetch([news(1, 'Primeira', '10/03/2025'), news(2, 'Segunda', '11/03/2025')])
+
+        show()
+
+        await screen.findByRole('heading', { name: 'Primeira' })
+        const hrefs = screen.getAllByRole('link', { name: 'Compartilhar no X' }).map((link) => link.getAttribute('href'))
+        expect(hrefs[0]).toContain(encodeURIComponent(addressOf('segunda')))
+        expect(hrefs[1]).toContain(encodeURIComponent(addressOf('primeira')))
+    })
+
+    test('copy the address of that news', async () => {
         const writeText = jest.fn()
         Object.assign(navigator, { clipboard: { writeText } })
-        mockFetch([news(1, 'Meio', '10/03/2025')])
+        mockFetch([news(1, 'Meio do caminho', '10/03/2025')])
 
         show()
         fireEvent.click(await screen.findByRole('button', { name: 'Copiar link' }))
 
-        expect(writeText).toHaveBeenCalledWith(href())
+        expect(writeText).toHaveBeenCalledWith(addressOf('meio-do-caminho'))
     })
 })
 

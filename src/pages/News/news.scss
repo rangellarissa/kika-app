@@ -142,3 +142,8 @@
     }
   }
 }
+// In the list the title links to that news, but looks like plain text.
+.news__content--header h2 a {
+  color: inherit;
+  text-decoration: none;
+}
