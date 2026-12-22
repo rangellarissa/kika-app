@@ -51,7 +51,8 @@ const News = () => {
           <h1>Novidades</h1>
         </div>
 
-        <p>Em breve...</p>
+        {/* "Em breve..." only once the list has arrived and is really empty. */}
+        {news && <p>Em breve...</p>}
       </div>
     );
   }

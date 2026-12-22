@@ -45,6 +45,17 @@ test('sets the page title', async () => {
     expect(document.title).toBe('Novidades | Kika Carvalho')
 })
 
+test('does not say "Em breve..." while the list is still loading', async () => {
+    mockFetch([news(1, 'Meio', '10/03/2025')])
+
+    show()
+
+    expect(screen.getByRole('heading', { name: 'Novidades' })).toBeInTheDocument()
+    expect(screen.queryByText('Em breve...')).not.toBeInTheDocument()
+
+    await screen.findByRole('heading', { name: 'Meio' })
+})
+
 test('says "Em breve..." when there is no news', async () => {
     mockFetch([])
 
