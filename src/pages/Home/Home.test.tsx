@@ -53,12 +53,31 @@ test('shows the featured image, faded in once it has loaded', async () => {
     expect(featured()).toHaveClass('loaded')
 })
 
-// Current behaviour: with no featured image the placeholder stays on screen for good.
-test('keeps the placeholder when no image is featured', async () => {
-    const { featured, placeholder } = await show([{ id: 1, imageURL: 'http://x/1.webp', destaque: false }])
+test('shows the placeholder only while the images are loading', async () => {
+    mockFetch(images)
+
+    const view = render(<MemoryRouter><Home /></MemoryRouter>)
+    const placeholder = () => view.container.querySelector('.home__image-placeholder')
 
     expect(placeholder()).toBeInTheDocument()
+
+    await settle()
+
+    expect(placeholder()).not.toBeInTheDocument()
+})
+
+test('drops the placeholder when no image is featured', async () => {
+    const { featured, placeholder } = await show([{ id: 1, imageURL: 'http://x/1.webp', destaque: false }])
+
+    expect(placeholder()).not.toBeInTheDocument()
     expect(featured()).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(8)
+})
+
+test('drops the placeholder when there are no images at all', async () => {
+    const { placeholder } = await show([])
+
+    expect(placeholder()).not.toBeInTheDocument()
 })
 
 describe('when the API fails', () => {
