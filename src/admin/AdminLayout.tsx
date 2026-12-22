@@ -4,7 +4,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { FaBars, FaUser } from 'react-icons/fa'
 import { useAuth } from './AuthContext'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useSeo } from '../lib/seo'
 
 export const adminTabs = [
     { path: 'inicio', label: 'início' },
@@ -22,9 +23,7 @@ const AdminLayout = () => {
     const navigateTo = useNavigate()
     const [menuOpen, setMenuOpen] = useState(false)
 
-    useEffect(() => {
-        document.title = 'Gestão de Conteúdo | Kika Carvalho'
-    }, [])
+    useSeo({ title: 'Gestão de Conteúdo', noindex: true })
 
     const handleSignOut = async () => {
         await signOut()

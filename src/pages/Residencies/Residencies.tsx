@@ -1,4 +1,5 @@
 import './residencies.scss';
+import { useSeo } from '../../lib/seo';
 
 import { Residency } from '../../types/types';
 import { useApiList } from '../../lib/useApiData';
@@ -7,6 +8,7 @@ import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
 
 const Residencies = () => {
+    useSeo({ title: 'Residências', description: 'Residências artísticas de Kika Carvalho.' });
 
   const { data, failed } = useApiList<Residency>('/api/residencia');
 

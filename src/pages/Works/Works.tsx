@@ -1,4 +1,5 @@
 import "./works.scss";
+import { useSeo } from "../../lib/seo";
 
 import { ImageList, ImageListItem } from "@mui/material";
 import { useEffect, useState, useMemo } from "react";
@@ -10,6 +11,7 @@ import LoadError from "../../components/loadError/LoadError";
 import BackButton from "../../components/backButton/BackButton";
 
 const Works: React.FC = () => {
+    useSeo({ title: 'Trabalhos', description: 'Pinturas e obras da artista visual Kika Carvalho.' });
 
     const { data: obra, failed } = useApiList<Obra>('/api/obra');
     const [currentObra, setCurrentObra] = useState<Obra>();

@@ -52,7 +52,7 @@ test('sets the page title and description', async () => {
     expect(document.title).toBe('Gira | Kika Carvalho')
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
         'content',
-        'Gira — exposição de Kika Carvalho. Rio de Janeiro',
+        'Gira — exposição de Kika Carvalho. Rio de Janeiro. Sobre a gira.',
     )
 })
 

@@ -1,6 +1,5 @@
 import './show-details.scss';
 
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 import BackButton from '../../../components/backButton/BackButton';
@@ -8,6 +7,7 @@ import FormattedText from '../../../components/formattedText/FormattedText';
 import ImageCarousel from '../../../components/carousel/imageCarousel/ImageCarousel';
 import LoadError from '../../../components/loadError/LoadError';
 import { useApiRecord } from '../../../lib/useApiData';
+import { plainText, useSeo } from '../../../lib/seo';
 
 import { Show } from '../../../types/types';
 
@@ -17,28 +17,12 @@ const ShowDetails = () => {
 
   const { data: show, failed, notFound } = useApiRecord<Show>(slug ? `/api/exposicao/by-slug/${slug}` : null);
 
-  useEffect(() => {
-    if (notFound) {
-      document.title = 'Exposição não encontrada | Kika Carvalho';
-    }
-
-    if (!show) {
-      return;
-    }
-
-    document.title = `${show.titulo} | Kika Carvalho`;
-
-    const metaDescription = document.querySelector(
-      'meta[name="description"]'
-    );
-
-    if (metaDescription) {
-      metaDescription.setAttribute(
-        "content",
-        `${show.titulo} — exposição de Kika Carvalho. ${show.local}`
-      );
-    }
-  }, [show, notFound]);
+  useSeo({
+    title: show ? show.titulo : notFound ? 'Exposição não encontrada' : 'Exposições',
+    description: show ? `${show.titulo} — exposição de Kika Carvalho. ${show.local}. ${plainText(show.texto, 100)}` : undefined,
+    image: show?.images?.[0],
+    noindex: notFound,
+  });
 
   if (failed) {
     return (

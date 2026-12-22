@@ -1,5 +1,7 @@
 import './about.scss'
 
+import { plainText, useSeo } from '../../lib/seo';
+
 import { Artist } from '../../types/types';
 import { useApiRecord } from '../../lib/useApiData';
 import LoadError from '../../components/loadError/LoadError';
@@ -9,6 +11,8 @@ import FormattedText from '../../components/formattedText/FormattedText';
 const About = () => {
 
     const { data, failed } = useApiRecord<Artist>('/api/artista/1');
+
+    useSeo({ title: 'Sobre', description: data ? plainText(data.description) : undefined });
 
     if (failed) {
         return (
