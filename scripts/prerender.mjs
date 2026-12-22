@@ -12,9 +12,13 @@ const api = process.env.VITE_API_URL || 'https://kika-api.vercel.app'
 
 let failures = 0
 
+// The API answers are cached on Vercel's CDN for 1 h (24 h for /api/obra). The query string is part of the cache
+// key, so a new one per build always reads current data, which matters when a build starts right after an admin save.
+const buildId = Date.now()
+
 async function load(path) {
     try {
-        const response = await fetch(`${api}${path}`, { signal: AbortSignal.timeout(20000) })
+        const response = await fetch(`${api}${path}?build=${buildId}`, { signal: AbortSignal.timeout(20000) })
         if (!response.ok) throw new Error(`status ${response.status}`)
         return await response.json()
     } catch (error) {
