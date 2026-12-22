@@ -61,3 +61,57 @@ test('shows no image when opened from the menu', () => {
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
 })
+
+describe('validation', () => {
+    const alertMock = () => jest.spyOn(window, 'alert').mockImplementation(() => {})
+    const type = (placeholder: string, value: string) =>
+        fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } })
+
+    test.each([
+        ['email', 'Digite seu email'],
+        ['name', 'Digite seu nome completo'],
+        ['message', 'Digite aqui sua mensagem'],
+    ])('asks for every required field (%s missing)', (_, missing) => {
+        const alert = alertMock()
+        fill()
+        type(missing, '')
+
+        submit()
+
+        expect(alert).toHaveBeenCalledWith('Preencha todos os campos')
+        expect(send).not.toHaveBeenCalled()
+    })
+
+    test('refuses an invalid email and clears it', () => {
+        const alert = alertMock()
+        fill()
+        type('Digite seu email', 'maria@')
+
+        submit()
+
+        expect(alert).toHaveBeenCalledWith('Preencha um email válido')
+        expect(screen.getByPlaceholderText('Digite seu email')).toHaveValue('')
+        expect(send).not.toHaveBeenCalled()
+    })
+
+    test('sends the phone when it was typed', async () => {
+        send.mockResolvedValue({ status: 200 })
+        fill()
+        fireEvent.change(screen.getByLabelText('Telefone'), { target: { value: '27999998888' } })
+
+        submit()
+
+        await screen.findByText(success)
+        expect(send.mock.calls[0][2]).toMatchObject({ from_number: '27999998888' })
+    })
+
+    test('sends nothing twice while a send is in progress', async () => {
+        send.mockReturnValue(new Promise(() => {}))
+        fill()
+
+        submit()
+        fireEvent.submit(screen.getByRole('button', { name: 'Enviando...' }).closest('form') as HTMLFormElement)
+
+        expect(send).toHaveBeenCalledTimes(1)
+    })
+})
