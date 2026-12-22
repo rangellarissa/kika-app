@@ -5,10 +5,11 @@ import { useParams } from 'react-router-dom';
 import { Novidade } from '../../../types/types';
 import { useApiList } from '../../../lib/useApiData';
 import { plainText, useSeo } from '../../../lib/seo';
+import { breadcrumbLd, newsArticleLd } from '../../../lib/structuredData';
 import LoadError from '../../../components/loadError/LoadError';
 import BackButton from '../../../components/backButton/BackButton';
 import NewsItem from '../NewsItem';
-import { findNews } from '../newsAddress';
+import { findNews, newsPath } from '../newsAddress';
 
 // One news, at /news/<title-as-slug>. There is no endpoint per news, so it is found in the list.
 const NewsDetails = () => {
@@ -24,6 +25,9 @@ const NewsDetails = () => {
     description: novidade ? plainText(novidade.texto) : undefined,
     image: novidade?.imagem?.imageURL,
     noindex: notFound,
+    jsonLd: novidade
+      ? [newsArticleLd(novidade), breadcrumbLd([{ name: 'Novidades', path: '/news' }, { name: novidade.titulo, path: newsPath(novidade.titulo) }])]
+      : undefined,
   });
 
   if (!failed && !news) {

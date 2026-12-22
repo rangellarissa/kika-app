@@ -76,6 +76,20 @@ describe('buildRoutes', () => {
         expect(routes.find((route) => route.path === '/news/outra')?.lastmod).toBeUndefined()
     })
 
+    it('puts the person data and the featured image preload on the home page', () => {
+        const home = buildRoutes({ imagens: [{ imageURL: 'https://img/a.webp', destaque: false }, { imageURL: 'https://img/h.webp', destaque: true }] })[0]
+        expect(home.preload).toBe('https://img/h.webp')
+        expect(JSON.stringify(home.seo.jsonLd)).toContain('instagram.com/kikacarvalhokika')
+    })
+
+    it('adds exhibition, article and breadcrumb data to the detail pages', () => {
+        const routes = buildRoutes({ shows: [show()], novidades: [novidade()] })
+        expect(JSON.stringify(routes.find((route) => route.path === '/shows/ultramar')!.seo.jsonLd)).toContain('ExhibitionEvent')
+        const news = JSON.stringify(routes.find((route) => route.path === '/news/nordeste-expandido')!.seo.jsonLd)
+        expect(news).toContain('NewsArticle')
+        expect(news).toContain('BreadcrumbList')
+    })
+
     it('orders works, escapes text and describes the other lists', () => {
         const routes = buildRoutes({
             obras: [
@@ -110,6 +124,13 @@ describe('renderPage', () => {
         expect(html.match(/<link rel="canonical"/g)).toHaveLength(1)
         expect(html.match(/property="og:title"/g)).toHaveLength(1)
         expect(html).toContain('property="og:site_name"')
+    })
+
+    it('adds JSON-LD and the image preload to the head', () => {
+        const html = renderPage(template, { ...route, seo: { title: 'X', jsonLd: [{ '@type': 'Person' }] }, preload: 'https://img/h.webp' })
+        expect(html).toContain('<script type="application/ld+json" id="seo-jsonld">{"@type":"Person"}</script>')
+        expect(html).toContain('<link rel="preload" as="image" href="https://img/h.webp" />')
+        expect(renderPage(template, route)).not.toContain('ld+json')
     })
 
     it('does not treat $ in the content as a replacement pattern', () => {

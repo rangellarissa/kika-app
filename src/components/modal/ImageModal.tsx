@@ -58,7 +58,7 @@ const ImageModal = (props: ImageModalProps) => {
                         </IconButton>
                         <div>                        
                             <Box sx={style} className='image-modal__content--box'>                  
-                                <img src={props.imageURL}/>
+                                <img src={props.imageURL} alt={`${props.titulo}, ${props.ano}`} />
                                 <Typography id="modal-modal-description" sx={{ mt: 1 }}>
                                     {props.titulo}, {props.ano}
                                 </Typography>

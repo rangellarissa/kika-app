@@ -1,7 +1,8 @@
-import { Artist, Novidade, Obra, Projects, ResearchProps, Residency, Show } from '../types/types'
+import { Artist, Image, Novidade, Obra, Projects, ResearchProps, Residency, Show } from '../types/types'
 import { newsPath } from '../pages/News/newsAddress'
 import { buildSeo, canonicalUrl, DEFAULT_DESCRIPTION, plainText, SeoOptions, SITE_URL } from './seo'
 import { toInputDate } from './date'
+import { artworksLd, breadcrumbLd, exhibitionLd, newsArticleLd, personLd, websiteLd } from './structuredData'
 
 // Used at build time by scripts/prerender.mjs: every public page becomes a static HTML file, so Google and
 // social networks get the title, description and text without running JavaScript. React replaces the content
@@ -15,6 +16,7 @@ export type PrerenderData = {
     residencias?: Residency[]
     projetos?: Projects[]
     artista?: Artist | null
+    imagens?: Image[]
 }
 
 export type PrerenderRoute = {
@@ -24,6 +26,8 @@ export type PrerenderRoute = {
     body: string
     // yyyy-mm-dd, only when the page has a real date.
     lastmod?: string
+    // Image that is the first thing on screen; the browser starts loading it before the app runs.
+    preload?: string
 }
 
 export const escapeHtml = (text: string) =>
@@ -64,7 +68,8 @@ export function buildRoutes(data: PrerenderData): PrerenderRoute[] {
     ]
     routes.push({
         path: '/',
-        seo: {},
+        seo: { jsonLd: [personLd(data.artista), websiteLd()] },
+        preload: data.imagens?.find((item) => item.destaque)?.imageURL,
         body: `<main><h1>Kika Carvalho</h1><p>${escapeHtml(DEFAULT_DESCRIPTION)}</p><nav>${menu
             .map(([path, label]) => link(path, label))
             .join(' ')}</nav></main>`,
@@ -77,6 +82,7 @@ export function buildRoutes(data: PrerenderData): PrerenderRoute[] {
             title: 'Trabalhos',
             description: 'Pinturas e obras da artista visual Kika Carvalho.',
             image: obras[0]?.imagem?.imageURL,
+            jsonLd: [artworksLd(obras)],
         },
         body: page(
             'Trabalhos',
@@ -111,6 +117,13 @@ export function buildRoutes(data: PrerenderData): PrerenderRoute[] {
                 title: show.titulo,
                 description: `${show.titulo} — exposição de Kika Carvalho. ${show.local}. ${plainText(show.texto, 100)}`,
                 image: show.images?.[0],
+                jsonLd: [
+                    exhibitionLd(show),
+                    breadcrumbLd([
+                        { name: 'Exposições', path: '/shows' },
+                        { name: show.titulo, path: `/shows/${show.slug}` },
+                    ]),
+                ],
             },
             body: page(
                 show.titulo,
@@ -157,7 +170,11 @@ export function buildRoutes(data: PrerenderData): PrerenderRoute[] {
 
     routes.push({
         path: '/about',
-        seo: { title: 'Sobre', description: data.artista ? plainText(data.artista.description) : undefined },
+        seo: {
+            title: 'Sobre',
+            description: data.artista ? plainText(data.artista.description) : undefined,
+            jsonLd: [personLd(data.artista)],
+        },
         body: page('Sobre', paragraphs(data.artista?.description)),
     })
 
@@ -177,7 +194,12 @@ export function buildRoutes(data: PrerenderData): PrerenderRoute[] {
         seen.add(path)
         routes.push({
             path,
-            seo: { title: item.titulo, description: plainText(item.texto), image: item.imagem?.imageURL },
+            seo: {
+                title: item.titulo,
+                description: plainText(item.texto),
+                image: item.imagem?.imageURL,
+                jsonLd: [newsArticleLd(item), breadcrumbLd([{ name: 'Novidades', path: '/news' }, { name: item.titulo, path }])],
+            },
             body: page(item.titulo, `<p>${escapeHtml(item.data)}</p>${paragraphs(item.texto)}${image(item.imagem?.imageURL, item.image_label || item.titulo)}`),
             lastmod: isoDate(item.data),
         })
@@ -215,7 +237,11 @@ export function renderPage(template: string, route: PrerenderRoute): string {
         `<meta name="twitter:description" content="${escapeHtml(tags.description)}" />`,
         `<meta name="twitter:image" content="${escapeHtml(tags.image)}" />`,
     ].join('\n    ')
-    html = html.replace('</head>', `    ${head}\n  </head>`)
+    const extra = [
+        tags.jsonLd ? `<script type="application/ld+json" id="seo-jsonld">${tags.jsonLd}</script>` : '',
+        route.preload ? `<link rel="preload" as="image" href="${escapeHtml(route.preload)}" />` : '',
+    ].filter(Boolean)
+    html = html.replace('</head>', () => `    ${[head, ...extra].join('\n    ')}\n  </head>`)
     return html.replace('<div id="root"></div>', () => `<div id="root">${route.body}</div>`)
 }
 

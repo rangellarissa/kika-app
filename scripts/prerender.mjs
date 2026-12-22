@@ -24,7 +24,7 @@ async function load(path) {
     }
 }
 
-const [obras, shows, novidades, research, residencias, projetos, artista] = await Promise.all([
+const [obras, shows, novidades, research, residencias, projetos, artista, imagens] = await Promise.all([
     load('/api/obra'),
     load('/api/exposicao'),
     load('/api/novidade'),
@@ -32,6 +32,7 @@ const [obras, shows, novidades, research, residencias, projetos, artista] = awai
     load('/api/residencia'),
     load('/api/project'),
     load('/api/artista/1'),
+    load('/api/imagem'),
 ])
 
 const server = await createServer({ root, appType: 'custom', server: { middlewareMode: true }, logLevel: 'error' })
@@ -42,7 +43,7 @@ try {
     const module = await server.ssrLoadModule('/src/lib/prerender.ts')
     renderPage = module.renderPage
     buildSitemap = module.buildSitemap
-    routes = module.buildRoutes({ obras, shows, novidades, research, residencias, projetos, artista })
+    routes = module.buildRoutes({ obras, shows, novidades, research, residencias, projetos, artista, imagens })
 } finally {
     await server.close()
 }

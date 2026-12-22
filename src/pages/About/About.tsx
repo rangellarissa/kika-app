@@ -1,6 +1,7 @@
 import './about.scss'
 
 import { plainText, useSeo } from '../../lib/seo';
+import { personLd } from '../../lib/structuredData';
 
 import { Artist } from '../../types/types';
 import { useApiRecord } from '../../lib/useApiData';
@@ -12,7 +13,7 @@ const About = () => {
 
     const { data, failed } = useApiRecord<Artist>('/api/artista/1');
 
-    useSeo({ title: 'Sobre', description: data ? plainText(data.description) : undefined });
+    useSeo({ title: 'Sobre', description: data ? plainText(data.description) : undefined, jsonLd: [personLd(data)] });
 
     if (failed) {
         return (

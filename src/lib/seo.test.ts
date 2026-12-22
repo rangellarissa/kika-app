@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react'
 
-import { applySeo, buildSeo, canonicalUrl, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, plainText, useSeo } from './seo'
+import { applySeo, buildSeo, canonicalUrl, serializeJsonLd, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, plainText, useSeo } from './seo'
 
 const meta = (selector: string) => document.head.querySelector(selector)?.getAttribute('content')
 
@@ -35,6 +35,7 @@ describe('buildSeo', () => {
             image: DEFAULT_IMAGE,
             url: 'https://www.kikacarvalho.com.br/',
             robots: null,
+            jsonLd: null,
         })
     })
 
@@ -42,6 +43,13 @@ describe('buildSeo', () => {
         const tags = buildSeo({ title: 'Login', noindex: true }, '/login')
         expect(tags.title).toBe('Login | Kika Carvalho')
         expect(tags.robots).toBe('noindex, nofollow')
+    })
+})
+
+describe('serializeJsonLd', () => {
+    it('writes one object alone and several as a list, escaping "<"', () => {
+        expect(serializeJsonLd([{ a: 1 }])).toBe('{"a":1}')
+        expect(serializeJsonLd([{ a: 1 }, { b: '</script>' }])).toBe('[{"a":1},{"b":"\\u003c/script>"}]')
     })
 })
 
@@ -67,6 +75,15 @@ describe('useSeo', () => {
         unmount()
         applySeo(buildSeo({ title: 'Home' }, '/'))
         expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+    })
+
+    it('writes JSON-LD and removes it on a page without it', () => {
+        const { rerender } = renderHook(({ ld }) => useSeo({ title: 'A', jsonLd: ld }), { initialProps: { ld: [{ '@type': 'Person' }] as object[] | undefined } })
+        expect(document.head.querySelector('script#seo-jsonld')?.textContent).toBe('{"@type":"Person"}')
+        rerender({ ld: [{ '@type': 'Person' }] })
+        expect(document.head.querySelectorAll('script#seo-jsonld')).toHaveLength(1)
+        rerender({ ld: undefined })
+        expect(document.head.querySelector('script#seo-jsonld')).toBeNull()
     })
 
     it('reuses the existing tags instead of duplicating them', () => {

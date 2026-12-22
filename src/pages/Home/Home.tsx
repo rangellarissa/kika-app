@@ -1,5 +1,6 @@
 import './home.scss'
 import { useSeo } from '../../lib/seo'
+import { personLd, websiteLd } from '../../lib/structuredData'
 
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
@@ -8,7 +9,7 @@ import { Image as ImageType } from '../../types/types';
 import { useApiList } from '../../lib/useApiData';
 
 const Home = () => {
-    useSeo()
+    useSeo({ jsonLd: [personLd(), websiteLd()] })
     const { data: images, failed } = useApiList<ImageType>('/api/imagem');
     const data = images?.find((item) => item.destaque === true);
     const [loaded, setLoaded] = useState(false);
@@ -45,7 +46,7 @@ const Home = () => {
                 {data && (
                 <img
                     src={data.imageURL}
-                    alt=""
+                    alt={data.legenda || 'Obra de Kika Carvalho'}
                     loading="eager"
                     onLoad={() => setLoaded(true)}
                     className={loaded ? 'loaded' : ''}
