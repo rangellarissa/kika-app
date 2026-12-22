@@ -50,6 +50,13 @@ test('the arrows move through the images and wrap around', () => {
     expect(shown()).toBe(2)
 })
 
+test('the dots are named and the active one is announced', () => {
+    show(three)
+
+    expect(screen.getByRole('button', { name: 'Ir para a imagem 1' })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('button', { name: 'Ir para a imagem 2' })).not.toHaveAttribute('aria-current')
+})
+
 test('a dot jumps to its image', () => {
     const { container, shown } = show(three)
 
