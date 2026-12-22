@@ -37,7 +37,8 @@ const Home = () => {
             </div>
 
             <div className="home__image">
-                {!data && !failed && <div className="home__image-placeholder" />}
+                {/* Only while loading: with no featured image there is nothing to wait for. */}
+                {!images && !failed && <div className="home__image-placeholder" />}
 
                 {data && (
                 <img
