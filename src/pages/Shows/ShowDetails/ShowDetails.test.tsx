@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import ShowDetails from './ShowDetails'
-import { mockFetch } from '../../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../../__mocks__/mockFetch'
 
 const show = (path = '/shows/gira') =>
     render(
@@ -74,26 +74,40 @@ test('does not ask the API without a slug', () => {
     expect(container).toBeEmptyDOMElement()
 })
 
-test('stays empty and logs when the request fails', async () => {
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-    global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+describe('when it cannot be shown', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
 
-    const { container } = show()
+    test('says the exhibition was not found for an unknown slug', async () => {
+        mockFetch({ message: 'Não encontrado' }, 404)
 
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(container).toBeEmptyDOMElement()
-    expect(error).toHaveBeenCalledWith(new Error('offline'))
-    error.mockRestore()
-})
+        show('/shows/nada')
 
-// Current behaviour, a known problem: a slug that doesn't exist makes the API answer
-// { message: "Não encontrado" }, which is drawn as if it were an exhibition.
-test('draws an empty page titled "undefined" for an unknown slug', async () => {
-    mockFetch({ message: 'Não encontrado' })
+        expect(await screen.findByRole('heading', { level: 1, name: 'Exposição não encontrada' })).toBeInTheDocument()
+        expect(document.title).toBe('Exposição não encontrada | Kika Carvalho')
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        // A missing page is expected, so it is not logged as an error.
+        expect(console.error).not.toHaveBeenCalled()
+    })
 
-    show('/shows/nada')
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
 
-    await screen.findByRole('heading', { level: 1 })
-    expect(screen.getByRole('heading', { level: 1 })).toBeEmptyDOMElement()
-    expect(document.title).toBe('undefined | Kika Carvalho')
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    })
+
+    test('keeps a way back to the exhibitions', async () => {
+        mockFetch({ message: 'Não encontrado' }, 404)
+
+        show('/shows/nada')
+
+        await screen.findByRole('heading', { level: 1 })
+        expect(screen.getByRole('button')).toBeInTheDocument()
+    })
 })
