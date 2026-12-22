@@ -49,6 +49,26 @@ test('returns undefined for 204 responses', async () => {
   await expect(apiFetch('/api/obra/1', { method: 'DELETE' })).resolves.toBeUndefined()
 })
 
+test.each([
+  ['the error field', { error: 'Falhou' }, 'Falhou'],
+  ['the status text when the body has no message', {}, 'Bad Gateway'],
+])('uses %s as the error message', async (_, body, message) => {
+  fetchMock.mockResolvedValue({ ok: false, status: 502, statusText: 'Bad Gateway', json: async () => body })
+
+  await expect(apiFetch('/api/obra')).rejects.toMatchObject({ status: 502, message })
+})
+
+test('uses the status text when the error body is not JSON', async () => {
+  fetchMock.mockResolvedValue({
+    ok: false,
+    status: 504,
+    statusText: 'Gateway Timeout',
+    json: async () => { throw new SyntaxError('Unexpected token <') },
+  })
+
+  await expect(apiFetch('/api/obra')).rejects.toMatchObject({ status: 504, message: 'Gateway Timeout' })
+})
+
 test('throws ApiError with the server message on failure', async () => {
   fetchMock.mockResolvedValue({
     ok: false,

@@ -108,6 +108,13 @@ describe('compressImage', () => {
     await expect(compressImage(photo())).rejects.toThrow('Não foi possível ler a imagem.')
   })
 
+  test('fails when the browser gives no canvas context', async () => {
+    setImage(5000, 3000)
+    HTMLCanvasElement.prototype.getContext = jest.fn(() => null) as never
+    await expect(compressImage(sized(5 * 1024 * 1024))).rejects.toThrow('Não foi possível processar a imagem.')
+    expect(close).toHaveBeenCalled()
+  })
+
   test('fails when the browser cannot encode WebP', async () => {
     setImage(5000, 3000)
     toBlob.mockImplementation((callback: BlobCallback) => callback(null))

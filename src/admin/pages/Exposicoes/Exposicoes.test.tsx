@@ -164,3 +164,51 @@ test('deletes after confirmation', async () => {
   await screen.findByText('Exposição excluída.')
   expect(writes()).toEqual([['DELETE', '/api/exposicao/1', undefined]])
 })
+
+test('shows an error and lets the user retry when loading fails', async () => {
+  api.mockRejectedValueOnce(new Error('Sem conexão'))
+  render(<Exposicoes />)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão')
+
+  fireEvent.click(screen.getByText('Tentar de novo'))
+
+  expect(await screen.findByText('Gira')).toBeInTheDocument()
+})
+
+test('reloads the list when the form is closed, since a failed save may have changed something', async () => {
+  render(<Exposicoes />)
+  await open('Editar Gira')
+  const loads = () => api.mock.calls.filter(([path, options]) => path === '/api/exposicao' && !options?.method).length
+  const before = loads()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+  await waitFor(() => expect(loads()).toBe(before + 1))
+  expect(writes()).toEqual([])
+})
+
+test('keeps the exposição and shows the error when deleting fails', async () => {
+  api.mockImplementation(async (path: string, options?: RequestInit) => {
+    if (options?.method === 'DELETE') throw new Error('Sem permissão')
+    return respond(path, options)
+  })
+  render(<Exposicoes />)
+  await open('Excluir Gira')
+
+  fireEvent.click(screen.getByRole('button', { name: /^(Excluir|Deletar|Confirmar)$/ }))
+
+  expect(await screen.findByText('Sem permissão')).toBeInTheDocument()
+  expect(screen.getByText('Gira')).toBeInTheDocument()
+})
+
+test('the individual checkbox is saved', async () => {
+  render(<Exposicoes />)
+  await open('Editar Gira')
+
+  fireEvent.click(screen.getByLabelText(/Exposição individual/))
+  save()
+
+  await screen.findByText('Exposição atualizada.')
+  expect(writes().find(([method]) => method === 'PUT')?.[2]).toMatchObject({ individual: true })
+})

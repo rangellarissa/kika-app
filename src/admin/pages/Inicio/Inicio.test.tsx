@@ -85,3 +85,15 @@ test('keeps the old image and shows the error when the upload fails', async () =
   await waitFor(() => expect(save()).toBeEnabled())
   expect(puts()).toEqual([])
 })
+
+test('shows an error and lets the user retry when loading fails', async () => {
+  api.mockRejectedValueOnce(new Error('Sem conexão'))
+  render(<Inicio />)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão')
+  expect(screen.queryByLabelText(/Alterar imagem/)).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByText('Tentar de novo'))
+
+  expect(await screen.findByLabelText(/Alterar imagem/)).toBeInTheDocument()
+})

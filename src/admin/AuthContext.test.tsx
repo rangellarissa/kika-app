@@ -112,3 +112,16 @@ test('useAuth throws outside the provider', () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   expect(() => render(<Probe />)).toThrow('useAuth must be used inside AuthProvider')
 })
+
+test('signOut ends the Supabase session', async () => {
+  auth.getSession.mockResolvedValue({ data: { session: null } })
+  auth.signOut.mockResolvedValue({})
+  const Out = () => <button onClick={useAuth().signOut}>sign out</button>
+  render(<AuthProvider><Out /></AuthProvider>)
+
+  await act(async () => {
+    screen.getByText('sign out').click()
+  })
+
+  expect(auth.signOut).toHaveBeenCalledTimes(1)
+})

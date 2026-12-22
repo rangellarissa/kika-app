@@ -192,3 +192,22 @@ test('deletes only after confirming', async () => {
   expect(calls('DELETE')[0][0]).toBe('/api/research/2')
   expect(await screen.findByText('Pesquisa excluída.')).toBeInTheDocument()
 })
+
+test('keeps the item and shows the error when deleting fails', async () => {
+  render(<Pesquisa />)
+  await screen.findByText('Recente')
+  const original = api.getMockImplementation() as (path: string, options?: RequestInit) => Promise<unknown>
+  api.mockImplementation(async (path: string, options?: RequestInit) => {
+    if (options?.method === 'DELETE') throw new Error('Sem permissão')
+    return original(path, options)
+  })
+
+  fireEvent.click(screen.getAllByText('Excluir')[0])
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(dialog).getByText('Excluir'))
+
+  expect(await screen.findByText('Sem permissão')).toBeInTheDocument()
+  expect(calls('DELETE')).toHaveLength(1)
+  expect(screen.getByText('Recente')).toBeInTheDocument()
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
