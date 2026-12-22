@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import Works from './Works'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 const show = () => render(<MemoryRouter><Works /></MemoryRouter>)
 
@@ -87,4 +87,22 @@ test('uses three columns on a wide screen and two on a phone', async () => {
 
     resizeTo(1024)
     expect(columns()).toBe('3')
+})
+
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
+
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
+
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.getByRole('heading', { name: 'Trabalhos' })).toBeInTheDocument()
+        expect(screen.queryAllByRole('img')).toHaveLength(0)
+    })
 })

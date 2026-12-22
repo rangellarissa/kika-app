@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import Research from './Research'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 const show = () => render(<MemoryRouter><Research /></MemoryRouter>)
 
@@ -55,4 +55,21 @@ test('shows only the title when there are no texts', async () => {
 
     expect(await screen.findByRole('heading', { name: 'Textos, Pesquisas' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading')).toHaveLength(1)
+})
+
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
+
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
+
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.getByRole('heading', { name: 'Textos, Pesquisas' })).toBeInTheDocument()
+    })
 })

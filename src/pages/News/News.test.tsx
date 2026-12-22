@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import News from './News'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 const show = () => render(<MemoryRouter><News /></MemoryRouter>)
 
@@ -80,5 +80,23 @@ describe('share buttons', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'Copiar link' }))
 
         expect(writeText).toHaveBeenCalledWith(href())
+    })
+})
+
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
+
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
+
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.getByRole('heading', { name: 'Novidades' })).toBeInTheDocument()
+        expect(screen.queryByText('Em breve...')).not.toBeInTheDocument()
     })
 })

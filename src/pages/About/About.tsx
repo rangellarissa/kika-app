@@ -1,23 +1,25 @@
 import './about.scss'
 
-import { useEffect, useState } from "react";
-
 import { Artist } from '../../types/types';
+import { useApiRecord } from '../../lib/useApiData';
+import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
 
 const About = () => {
 
-    const [data, setData] = useState<Artist>();
-    useEffect(() => {
-        async function fetchData() {
-            const response = await fetch('https://kika-api.vercel.app/api/artista/1');
-            const jsonData = await response.json();
-            setData(jsonData);
-        }
+    const { data, failed } = useApiRecord<Artist>('/api/artista/1');
 
-        fetchData();
-    }, []);
+    if (failed) {
+        return (
+            <div className="aboutPage">
+                <div className="aboutPage__content">
+                    <BackButton />
+                    <LoadError />
+                </div>
+            </div>
+        );
+    }
 
     if(!data){
     return null;

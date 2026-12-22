@@ -1,34 +1,38 @@
 import './shows.scss';
 
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Link } from 'react-router-dom';
 
 import { Show } from '../../types/types';
+import { useApiList } from '../../lib/useApiData';
+import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 
 const Shows = () => {
 
-  const [data, setData] = useState<Show[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const response = await fetch('https://kika-api.vercel.app/api/exposicao');
-      const jsonData = await response.json();
-      setData(jsonData);
-    }
-
-    fetchData();
-  }, []);
+  const { data, failed } = useApiList<Show>('/api/exposicao');
 
   const sortedShows = useMemo(() => {
-    return [...data].sort((a, b) => Number(b.ano) - Number(a.ano));
+    return [...(data ?? [])].sort((a, b) => Number(b.ano) - Number(a.ano));
   }, [data]);
 
   const validShows = sortedShows.filter(
     (show) => show.images?.length
   );
 
-  if (data.length === 0) {
+  if (failed) {
+    return (
+      <div className="shows">
+        <BackButton />
+        <div className="shows__header">
+          <h1>Exposições</h1>
+        </div>
+        <LoadError />
+      </div>
+    );
+  }
+
+  if (!data?.length) {
     return <p>Loading...</p>;
   }
 
