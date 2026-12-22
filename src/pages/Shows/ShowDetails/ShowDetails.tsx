@@ -1,11 +1,13 @@
 import './show-details.scss';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 import BackButton from '../../../components/backButton/BackButton';
 import FormattedText from '../../../components/formattedText/FormattedText';
 import ImageCarousel from '../../../components/carousel/imageCarousel/ImageCarousel';
+import LoadError from '../../../components/loadError/LoadError';
+import { useApiRecord } from '../../../lib/useApiData';
 
 import { Show } from '../../../types/types';
 
@@ -13,40 +15,17 @@ const ShowDetails = () => {
 
   const { slug } = useParams();
 
-  const [show, setShow] = useState<Show | null>(null);
+  const { data: show, failed, notFound } = useApiRecord<Show>(slug ? `/api/exposicao/by-slug/${slug}` : null);
 
   useEffect(() => {
+    if (notFound) {
+      document.title = 'Exposição não encontrada | Kika Carvalho';
+    }
 
-    if (!slug) {
+    if (!show) {
       return;
     }
 
-    async function fetchData() {
-
-      try {
-
-        const response = await fetch(
-          `https://kika-api.vercel.app/api/exposicao/by-slug/${slug}`
-        );
-
-        const jsonData = await response.json();
-
-        setShow(jsonData);
-
-      } catch (error) {
-
-        console.error(error);
-
-      }
-    }
-
-    fetchData();
-
-  }, [slug]);
-
-  if (!show) {
-    return null;
-  } else {
     document.title = `${show.titulo} | Kika Carvalho`;
 
     const metaDescription = document.querySelector(
@@ -59,6 +38,25 @@ const ShowDetails = () => {
         `${show.titulo} — exposição de Kika Carvalho. ${show.local}`
       );
     }
+  }, [show, notFound]);
+
+  if (failed) {
+    return (
+      <div className="show-details">
+        <BackButton fallback="/shows" />
+        {notFound ? (
+          <div className="show-details__header">
+            <h1>Exposição não encontrada</h1>
+          </div>
+        ) : (
+          <LoadError />
+        )}
+      </div>
+    );
+  }
+
+  if (!show) {
+    return null;
   }
 
   return (

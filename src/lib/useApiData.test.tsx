@@ -12,7 +12,7 @@ describe('useApiList', () => {
 
         const { result } = renderHook(() => useApiList('/api/obra'))
 
-        expect(result.current).toEqual({ data: null, failed: false })
+        expect(result.current).toEqual({ data: null, failed: false, notFound: false })
         await waitFor(() => expect(result.current.data).toEqual([{ id: 1 }]))
         expect(result.current.failed).toBe(false)
         expect(fetchMock).toHaveBeenCalledWith('https://kika-api.vercel.app/api/obra')
@@ -25,6 +25,34 @@ describe('useApiList', () => {
 
         await waitFor(() => expect(result.current.failed).toBe(true))
         expect(result.current.data).toBeNull()
+    })
+
+    test('tells a missing item (404) apart from other failures, without logging it', async () => {
+        mockFetch({ message: 'Não encontrado' }, 404)
+
+        const { result } = renderHook(() => useApiList('/api/obra'))
+
+        await waitFor(() => expect(result.current).toEqual({ data: null, failed: true, notFound: true }))
+        expect(console.error).not.toHaveBeenCalled()
+    })
+
+    test('other errors are not "not found"', async () => {
+        mockFetch(apiError, 500)
+
+        const { result } = renderHook(() => useApiList('/api/obra'))
+
+        await waitFor(() => expect(result.current.failed).toBe(true))
+        expect(result.current.notFound).toBe(false)
+    })
+
+    test('asks for nothing while the path is null', async () => {
+        const fetchMock = mockFetch([])
+
+        const { result } = renderHook(() => useApiList(null))
+
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(fetchMock).not.toHaveBeenCalled()
+        expect(result.current).toEqual({ data: null, failed: false, notFound: false })
     })
 
     test('fails when the answer is not a list, even with a success status', async () => {
@@ -72,7 +100,7 @@ describe('useApiList', () => {
         answer({ ok: true, status: 200, json: async () => [{ id: 1 }] })
         await new Promise((resolve) => setTimeout(resolve, 10))
 
-        expect(result.current).toEqual({ data: null, failed: false })
+        expect(result.current).toEqual({ data: null, failed: false, notFound: false })
     })
 })
 
