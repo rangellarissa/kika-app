@@ -2,7 +2,7 @@ import './imageModal.scss';
 
 import { Backdrop, Box, Button, Fade, IconButton, Modal, Typography } from "@mui/material";
 
-import { Close } from "@mui/icons-material";
+import Close from "@mui/icons-material/Close";
 import { useNavigate } from 'react-router-dom';
 
 export type ImageModalProps = {
