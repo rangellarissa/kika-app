@@ -1,28 +1,14 @@
 import './residencies.scss';
 
-import { useEffect, useState } from "react";
-
 import { Residency } from '../../types/types';
+import { useApiList } from '../../lib/useApiData';
+import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
 
 const Residencies = () => {
 
-  const [data, setData] = useState<Residency[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const response = await fetch('https://kika-api.vercel.app/api/residencia');
-      const jsonData = await response.json();
-      setData(jsonData);
-    }
-
-    fetchData();
-}, []);
-
-  if(!data){
-    return null;
-  };
+  const { data, failed } = useApiList<Residency>('/api/residencia');
 
   return (
     <div className="residencies">
@@ -31,7 +17,9 @@ const Residencies = () => {
         <h1>Residências</h1>
       </div>
 
-      {data.map((residency, index) => (
+      {failed && <LoadError />}
+
+      {data?.map((residency, index) => (
         <div className="residencies__content" key={index}>
           <div className="residencies__content--header">
             <h2>{residency.titulo}</h2>

@@ -2,15 +2,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 
 import Home from './Home'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 // Lets the faked request finish before the checks, so no state update lands outside the test.
 const settle = () => act(async () => {})
 
 const Path = () => <p data-testid="path">{useLocation().pathname}</p>
 
-const show = async (body: unknown = []) => {
-    const fetchMock = mockFetch(body)
+const show = async (body: unknown = [], status = 200) => {
+    const fetchMock = mockFetch(body, status)
     const view = render(<MemoryRouter initialEntries={['/x']}><Home /><Path /></MemoryRouter>)
     await settle()
     // The featured image has an empty alt, so it has no role to search by.
@@ -59,4 +59,27 @@ test('keeps the placeholder when no image is featured', async () => {
 
     expect(placeholder()).toBeInTheDocument()
     expect(featured()).not.toBeInTheDocument()
+})
+
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
+
+    // The menu is the page; without the image there is nothing to wait for.
+    test('keeps the menu and drops the loading placeholder after an error answer', async () => {
+        const { featured, placeholder } = await show(apiError, 500)
+
+        expect(screen.getAllByRole('link')).toHaveLength(8)
+        expect(placeholder()).not.toBeInTheDocument()
+        expect(featured()).not.toBeInTheDocument()
+    })
+
+    test('does the same when the API cannot be reached', async () => {
+        mockFetchOffline()
+        const view = render(<MemoryRouter><Home /></MemoryRouter>)
+        await settle()
+
+        expect(screen.getAllByRole('link')).toHaveLength(8)
+        expect(view.container.querySelector('.home__image-placeholder')).not.toBeInTheDocument()
+    })
 })

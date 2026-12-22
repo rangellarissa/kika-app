@@ -5,11 +5,13 @@ import { useEffect, useState, useMemo } from "react";
 
 import ImageModal from "../../components/modal/ImageModal";
 import { Obra } from "../../types/types";
+import { useApiList } from "../../lib/useApiData";
+import LoadError from "../../components/loadError/LoadError";
 import BackButton from "../../components/backButton/BackButton";
 
 const Works: React.FC = () => {
 
-    const [obra, setObra] = useState<Obra[]>([]);
+    const { data: obra, failed } = useApiList<Obra>('/api/obra');
     const [currentObra, setCurrentObra] = useState<Obra>();
     const [open, setOpen] = useState(false);
     const [loadedImages, setLoadedImages] = useState<number[]>([]);
@@ -26,23 +28,16 @@ const Works: React.FC = () => {
 
     const isMobile = width <= 768;
 
+    // 🔥 pré-carrega primeiras imagens
     useEffect(() => {
-        async function fetchData() {
-            const response = await fetch('https://kika-api.vercel.app/api/obra');
-            const jsonData = await response.json();
-            setObra(jsonData);
-
-            // 🔥 pré-carrega primeiras imagens
-            jsonData.slice(0, 6).forEach((item: Obra) => {
-                const img = new window.Image();
-                img.src = item.imagem.imageURL;
-            });
-        }
-        fetchData();
-    }, []);
+        obra?.slice(0, 6).forEach((item) => {
+            const img = new window.Image();
+            img.src = item.imagem.imageURL;
+        });
+    }, [obra]);
 
     const sortedObras = useMemo(() => {
-        return [...obra].sort((a, b) => a.ordem - b.ordem);
+        return [...(obra ?? [])].sort((a, b) => a.ordem - b.ordem);
     }, [obra]);
 
     function handleClick(item: Obra) {
@@ -66,6 +61,8 @@ const Works: React.FC = () => {
             <div className="works__header">
                 <h1>Trabalhos</h1>
             </div>
+
+            {failed && <LoadError />}
 
             <div className="works__content">
                 <ImageList variant="masonry" cols={isMobile ? 2 : 3} gap={20}>

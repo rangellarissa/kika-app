@@ -4,29 +4,21 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from 'react';
 
 import { Image as ImageType } from '../../types/types';
+import { useApiList } from '../../lib/useApiData';
 
 const Home = () => {
-    const [data, setData] = useState<ImageType | null>(null);
+    const { data: images, failed } = useApiList<ImageType>('/api/imagem');
+    const data = images?.find((item) => item.destaque === true);
     const [loaded, setLoaded] = useState(false);
 
     const navigateTo = useNavigate()
 
     useEffect(() => {
-        async function fetchData() {
-            const response = await fetch('https://kika-api.vercel.app/api/imagem');
-            const jsonData = await response.json();
-            const destaque = jsonData.find((item: ImageType) => item.destaque === true);
-
-            setData(destaque);
-
-            if (destaque?.imageURL) {
-                const img = new Image();
-                img.src = destaque.imageURL;
-            }
+        if (data?.imageURL) {
+            const img = new Image();
+            img.src = data.imageURL;
         }
-
-        fetchData();
-    }, []);
+    }, [data?.imageURL]);
 
     return (
         <div className="home">
@@ -45,7 +37,7 @@ const Home = () => {
             </div>
 
             <div className="home__image">
-                {!data && <div className="home__image-placeholder" />}
+                {!data && !failed && <div className="home__image-placeholder" />}
 
                 {data && (
                 <img

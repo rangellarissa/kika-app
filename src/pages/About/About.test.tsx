@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import About from './About'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 const show = () => render(<MemoryRouter><About /></MemoryRouter>)
 
@@ -28,12 +28,19 @@ test('shows nothing until the data arrives', async () => {
     await screen.findByRole('heading', { name: 'Kika Carvalho' })
 })
 
-// Current behaviour: an error answer from the API has no name, and the page is drawn with an empty title.
-test('draws an empty title when the API answers with an error', async () => {
-    mockFetch({ message: 'Erro interno. Tente novamente.' })
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
 
-    show()
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
 
-    expect(await screen.findByText('Vitória - ES, Brasil, 1992')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toBeEmptyDOMElement()
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    })
 })

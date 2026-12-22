@@ -1,27 +1,13 @@
 import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
-import { Image, ResearchProps } from '../../types/types';
+import { ResearchProps } from '../../types/types';
+import { useApiList } from '../../lib/useApiData';
+import LoadError from '../../components/loadError/LoadError';
 import './research.scss';
-
-import { useEffect, useState } from "react";
 
 const Research = () => {
 
-  const [data, setData] = useState<ResearchProps[]>([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const response = await fetch('https://kika-api.vercel.app/api/research');
-      const jsonData = await response.json();
-      setData(jsonData);
-    }
-
-    fetchData();
-}, []);
-
-  if(!data){
-    return null;
-  };
+  const { data, failed } = useApiList<ResearchProps>('/api/research');
 
   return (
     <div className="research">
@@ -29,7 +15,8 @@ const Research = () => {
       <div className="research__header">
         <h1>Textos, Pesquisas</h1>
       </div>
-      {data.map((data, index) => (
+      {failed && <LoadError />}
+      {data?.map((data, index) => (
         <div className="research__content" key={index}>
           <div className="research__content--header">
             <h1>{data.titulo}</h1>

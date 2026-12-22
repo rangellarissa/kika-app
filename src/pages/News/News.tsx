@@ -1,23 +1,24 @@
 import './news.scss';
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 import { Novidade } from '../../types/types';
+import { useApiList } from '../../lib/useApiData';
+import LoadError from '../../components/loadError/LoadError';
 import BackButton from '../../components/backButton/BackButton';
 import FormattedText from '../../components/formattedText/FormattedText';
 
 const News = () => {
 
-  const [data, setData] = useState<Novidade[]>([]);
+  const { data: news, failed } = useApiList<Novidade>('/api/novidade');
 
   useEffect(() => {
     document.title = 'Novidades | Kika Carvalho';
-    async function fetchData() {
-      const response = await fetch('https://kika-api.vercel.app/api/novidade');
+  }, []);
 
-      const jsonData: Novidade[] = await response.json();
-
-      const sortedData = [...jsonData].sort((a, b) => {
+  const data = useMemo(
+    () =>
+      [...(news ?? [])].sort((a, b) => {
         const [dayA, monthA, yearA] = a.data.split('/');
         const [dayB, monthB, yearB] = b.data.split('/');
 
@@ -25,13 +26,22 @@ const News = () => {
         const dateB = new Date(`${yearB}-${monthB}-${dayB}`);
 
         return dateB.getTime() - dateA.getTime();
-      });
+      }),
+    [news]
+  );
 
-      setData(sortedData);
-    }
+  if (failed) {
+    return (
+      <div className="news">
+        <BackButton />
+        <div className="news__header">
+          <h1>Novidades</h1>
+        </div>
 
-    fetchData();
-  }, []);
+        <LoadError />
+      </div>
+    );
+  }
 
   if (data.length === 0) {
     return (

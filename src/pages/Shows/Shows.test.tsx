@@ -2,8 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import Shows from './Shows'
-import { CRASHED, CrashCatcher } from '../../__mocks__/CrashCatcher'
-import { mockFetch } from '../../__mocks__/mockFetch'
+import { apiError, mockFetch, mockFetchOffline } from '../../__mocks__/mockFetch'
 
 const show = () => render(<MemoryRouter><Shows /></MemoryRouter>)
 
@@ -55,13 +54,20 @@ test('shows only the title when no exhibition has photos', async () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0)
 })
 
-// Current behaviour, a known problem: an error answer is not a list, so the page breaks.
-test('breaks when the API answers with an error', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    mockFetch({ message: 'Erro interno. Tente novamente.' })
+describe('when the API fails', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}))
+    afterEach(() => jest.restoreAllMocks())
 
-    render(<MemoryRouter><CrashCatcher><Shows /></CrashCatcher></MemoryRouter>)
+    test.each([
+        ['answers with an error', () => mockFetch(apiError, 500)],
+        ['cannot be reached', () => mockFetchOffline()],
+    ])('shows a message when the API %s', async (_, fail) => {
+        fail()
 
-    expect(await screen.findByText(CRASHED)).toBeInTheDocument()
-    jest.restoreAllMocks()
+        show()
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o conteúdo. Tente novamente mais tarde.')
+        expect(screen.getByRole('heading', { name: 'Exposições' })).toBeInTheDocument()
+        expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
+    })
 })
