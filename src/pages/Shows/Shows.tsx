@@ -32,7 +32,7 @@ const Shows = () => {
     );
   }
 
-  if (!data?.length) {
+  if (!data) {
     return <p>Loading...</p>;
   }
 
@@ -42,6 +42,8 @@ const Shows = () => {
       <div className="shows__header">
         <h1>Exposições</h1>
       </div>
+
+      {validShows.length === 0 && <p>Em breve...</p>}
 
       <div className="shows__grid">
         {validShows.map((show) => (

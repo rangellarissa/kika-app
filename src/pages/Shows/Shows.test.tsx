@@ -35,23 +35,37 @@ test('hides exhibitions that have no photos', async () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Com foto, 2024'])
 })
 
-test('shows a loading text while there is nothing to list', async () => {
-    mockFetch([])
+test('shows a loading text only while the list has not arrived', async () => {
+    mockFetch([exhibition(1, 'Com foto', '2024', ['http://x/a.webp'])])
 
     show()
 
-    expect(await screen.findByText('Loading...')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Exposições' })).not.toBeInTheDocument()
+    expect(screen.getByText('Loading...')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Exposições' })).toBeInTheDocument()
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
 })
 
-// Current behaviour: with exhibitions but none with photos, the page is just the title.
-test('shows only the title when no exhibition has photos', async () => {
-    mockFetch([exhibition(1, 'Sem foto', '2025', [])])
+test.each([
+    ['there are no exhibitions', []],
+    ['no exhibition has photos', [exhibition(1, 'Sem foto', '2025', []), exhibition(2, 'Sem lista', '2024')]],
+])('says "Em breve..." when %s', async (_, list) => {
+    mockFetch(list)
 
     show()
 
     expect(await screen.findByRole('heading', { name: 'Exposições' })).toBeInTheDocument()
+    expect(screen.getByText('Em breve...')).toBeInTheDocument()
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
     expect(screen.queryAllByRole('link')).toHaveLength(0)
+})
+
+test('does not say "Em breve..." when there is something to show', async () => {
+    mockFetch([exhibition(1, 'Com foto', '2024', ['http://x/a.webp'])])
+
+    show()
+
+    await screen.findByRole('heading', { name: 'Exposições' })
+    expect(screen.queryByText('Em breve...')).not.toBeInTheDocument()
 })
 
 describe('when the API fails', () => {
